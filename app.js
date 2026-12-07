@@ -2,15 +2,14 @@
 document.querySelectorAll(".select-btn").forEach(button => {
   button.addEventListener("click", () => {
     sessionStorage.setItem("selectedProfile", button.dataset.type);
-    window.location.href = "editor.html?type=" + encodeURIComponent(button.dataset.type);
+    window.location.href = "activate.html?plan=" + encodeURIComponent(button.dataset.type);
   });
 });
 
 // Live preview in the hero
 const previews = {
-  personal:     {init:"A", name:"Alex Rivera", role:"Student · Music lover", tags:["Guitar","Travel","Coffee"], btn:"Follow on Instagram", cover:"linear-gradient(135deg,#641E32,#C07889)"},
-  gamer:        {init:"K", name:"Kai Reyes", role:"Valorant Duelist · Radiant", tags:["Valorant","1.42 K/D","Top 500"], btn:"Add on Discord", cover:"linear-gradient(135deg,#1E1245,#7C5CE0)"},
-  athletic:     {init:"J", name:"Jaden Cruz", role:"Point Guard · #7", tags:["Varsity","18 PPG","MVP '25"], btn:"View stats", cover:"linear-gradient(135deg,#3B101C,#A94F68)"}
+  student:      {init:"A", name:"Alex Rivera", role:"BSIT · 3rd year", tags:["Guitar","Photography","Coffee"], btn:"Save contact", cover:"linear-gradient(135deg,#0E0E10,#F2A9BD)"},
+  professional: {init:"M", name:"Maya Santos", role:"Product Designer · Manila", tags:["UX","Branding","Figma"], btn:"Connect on LinkedIn", cover:"linear-gradient(135deg,#0E0E10,#4A4A55)"}
 };
 const $ = id => document.getElementById(id);
 function showPreview(type){
@@ -26,7 +25,7 @@ function showPreview(type){
 document.querySelectorAll(".profile-card").forEach(card => {
   ["mouseenter","focusin","click"].forEach(ev => card.addEventListener(ev, () => showPreview(card.dataset.preview)));
 });
-showPreview("personal");
+showPreview("student");
 
 // Card color picker: changes the card color, floats gently, and auto-cycles until the visitor picks one
 (function(){
@@ -69,12 +68,11 @@ showPreview("personal");
   document.getElementById("ccFlip").addEventListener("click", flip);
 })();
 
-// Copy the payment number
-(function(){
-  const b = document.getElementById("copyPay"); if(!b) return;
+// Copy payment details
+document.querySelectorAll(".copy-pay").forEach(b => {
   b.addEventListener("click", () => {
-    const done = t => { b.textContent = t; setTimeout(() => b.textContent = "Copy number", 1600); };
+    const done = t => { b.textContent = t; setTimeout(() => b.textContent = "Copy", 1600); };
     if(navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(() => done("Copied!"), () => done("Copy failed"));
     else done("Copy failed");
   });
-})();
+});

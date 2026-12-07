@@ -12,8 +12,8 @@
 .btn-sm:hover{border-color:var(--accent);color:var(--accent)}
 .photo-actions{display:flex;gap:8px;flex-wrap:wrap}
 .erow{display:grid;grid-template-columns:1fr 1fr 42px;gap:8px;margin-bottom:10px}
-.erow input,.erow input:focus{width:100%;border:1px solid var(--border);background:#FBF8F9;border-radius:12px;padding:13px;font:inherit;font-size:13px;color:var(--text);outline:none}
-.erow input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(169,79,104,.10)}
+.erow input,.erow input:focus{width:100%;border:1px solid var(--border);background:#F7F7F8;border-radius:12px;padding:13px;font:inherit;font-size:13px;color:var(--text);outline:none}
+.erow input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(196,80,111,.10)}
 .rm{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--muted);font-size:18px;line-height:1}
 .rm:hover{background:var(--primary);color:#fff}
 .add-btn{display:inline-block;margin-top:4px;padding:11px 18px;border-radius:50px;border:1px dashed var(--accent);background:none;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
@@ -36,8 +36,17 @@
 }
 
 /* Professional polish */
-.savebar{box-shadow:0 -8px 24px rgba(59,16,28,.06)}
+.savebar{box-shadow:0 -8px 24px rgba(14,14,16,.06)}
 .savebar .primary-btn{min-height:48px;padding:0 26px}
 .erow input,.erow input:focus{border-radius:10px}
 .gal-edit figure{border-radius:12px;border:1px solid var(--border)}
 .add-btn{cursor:pointer}
+
+/* Colors picker */
+.lbl{display:block;font-size:12px;font-weight:600;margin-bottom:9px;color:var(--primary)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pk{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px 0 10px;border-radius:12px;border:1px solid var(--border);background:#F7F7F8;color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:var(--transition)}
+.pk i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
+.pk:hover{border-color:var(--accent)}
+.pk[aria-checked=true]{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(196,80,111,.14);font-weight:700}
+.pk.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}

@@ -20,7 +20,7 @@ const I = {
 const svg = (n,c="") => `<svg class="${c}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 
 const DATA = {
-  personal:{name:"Alex Rivera",sub:"BS Information Technology",loc:"Cavite, PH",phone:"+639171234567",email:"alex@example.com",
+  student:{name:"Alex Rivera",sub:"BS Information Technology",loc:"Cavite, PH",phone:"+639171234567",email:"alex@example.com",
     slides:["Student and weekend musician. I like building small things that people actually use.","Currently learning mobile design and playing in a campus band.","Tap a link below to message me or follow my projects."],
     quick:[["phone","tel:+639171234567"],["mail","mailto:alex@example.com"],["ig","#"],["web","#"]],
     sections:[
@@ -29,30 +29,22 @@ const DATA = {
       ["music","Favorite music","list",[["Build My Life","Patrick Barrett"],["Golden Hour","JVKE"]]],
       ["grid","Gallery","gal",6],
       ["wallet","Payment accounts","copy",[["GCash","09171234567"],["GoTyme","014009757223"]]]]},
-  gamer:{name:"Kai Reyes",sub:"Valorant Duelist · Radiant",loc:"Manila, PH",phone:"+639181234567",email:"kai@example.com",
-    slides:["Duelist main, Radiant peak. I play to win and to hype my squad.","Currently grinding ranked and streaming on weekends.","Add me on Discord and let's queue up."],
-    quick:[["phone","tel:+639181234567"],["mail","mailto:kai@example.com"],["web","#"],["ig","#"]],
+  professional:{name:"Maya Santos",sub:"Product Designer at Acme",loc:"Manila, PH",phone:"+639181234567",email:"maya@example.com",
+    slides:["Product designer helping startups ship clear, usable apps.","6 years across fintech and e-commerce. Open to freelance projects.","Message me to talk about your next product."],
+    quick:[["phone","tel:+639181234567"],["mail","mailto:maya@example.com"],["web","#"],["ig","#"]],
     sections:[
-      ["game","Games I play","list",[["Valorant","Radiant · 1,800 hrs"],["Mobile Legends","Mythic Glory"],["Genshin Impact","AR 60"]]],
-      ["chart","Gaming stats","kv",[["Rank","Radiant"],["K/D","1.42"],["Win rate","58%"],["Hours","2,400"]]],
-      ["user","Gaming IDs","copy",[["Discord","kai#2026"],["Riot ID","Kai#PH1"]]],
-      ["trophy","Achievements","list",[["Campus Cup Champion","2025"],["Top 500 Ranked","2024"]]],
-      ["grid","Clips and screenshots","gal",6],
-      ["star","Setup","list",[["Mouse","Logitech G Pro X"],["Keyboard","Wooting 60HE"]]]]},
-  athletic:{name:"Jaden Cruz",sub:"Point Guard · #7",loc:"Quezon City, PH",phone:"+639191234567",email:"jaden@team.com",
-    slides:["Varsity point guard, 3rd season. Fast break and defense are my game.","Team captain, QC Falcons. Looking for college scouting opportunities.","Highlights and full stats are listed below."],
-    quick:[["phone","tel:+639191234567"],["mail","mailto:jaden@team.com"],["ig","#"],["web","#"]],
-    sections:[
-      ["chart","Season stats","kv",[["Points","18.4"],["Assists","7.1"],["Steals","2.6"],["FG %","47"]]],
-      ["user","Team and position","list",[["QC Falcons","Point guard · Captain"],["Coach","R. Mendoza"]]],
-      ["trophy","Achievements","list",[["Season MVP","2025"],["All-Star Selection","2024, 2025"],["Defensive Player Award","2024"]]],
-      ["grid","Highlights","gal",6],
-      ["ruler","Physical","kv",[["Height","183 cm"],["Weight","76 kg"],["Wingspan","188 cm"],["Vertical","76 cm"]]]]}
+      ["user","About","kv",[["Company","Acme"],["Industry","Fintech"],["Experience","6 years"],["Availability","Freelance"]]],
+      ["brief","Experience","list",[["Senior Designer, Acme","2023 to now"],["Designer, Kita Labs","2020 to 2023"]]],
+      ["star","Skills","chips",["UX design","Branding","Figma","Research"]],
+      ["cap","Education","list",[["BS Multimedia Arts, DLSU","2019"]]],
+      ["chart","Services","list",[["Product design sprint","From ₱25,000"],["Brand identity","From ₱15,000"]]],
+      ["grid","Portfolio","gal",6]]}
 };
 
 const $ = id => document.getElementById(id);
-let type = new URLSearchParams(location.search).get("type") || sessionStorage.getItem("selectedProfile") || "personal";
-if(!DATA[type]) type = "personal";
+let type = new URLSearchParams(location.search).get("type") || sessionStorage.getItem("selectedProfile") || "student";
+if(type==="personal") type="student";
+if(!DATA[type]) type = "student";
 let slideIdx = 0, cur = null;
 
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)}
@@ -76,19 +68,47 @@ async function getData(){
     }catch{}
   }
   try{
-    const s = JSON.parse(localStorage.getItem("nfc_profile_"+type));
+    const s = JSON.parse(localStorage.getItem("nfc_profile_"+type) || (type==="student" ? localStorage.getItem("nfc_profile_personal") : null));
     if(s && Array.isArray(s.sections)) return {d:s, sample:false};
   }catch{}
   return {d:DATA[type], sample:true};
 }
 async function load(){ cur = await getData(); render(); }
 function hasData(kind,d){
+  if(kind==="spotify") return Array.isArray(d) && !!spot(d[0]);
+  if(kind==="qr") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
   if(kind==="gal") return Array.isArray(d) ? d.length>0 : d>0;
   if(kind==="kv") return Array.isArray(d) && d.some(x=>x[1]);
   return Array.isArray(d) && d.length>0;
 }
 
+const okUrl = u => /^https?:\/\//i.test(String(u||""));
+const SPOT_RE = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,5}\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{10,30})/;
+function spot(u){ const m = SPOT_RE.exec(String(u||"").trim()); return m ? {t:m[1], id:m[2]} : null; }
+function qrImg(u){
+  try{ if(typeof qrcode!=="function") return ""; const q=qrcode(0,"M"); q.addData(String(u)); q.make(); return q.createDataURL(6,4); }catch{ return ""; }
+}
+const THEMES = ["light","dark","navy","pink","green"];
+function applyTheme(d){
+  const b=document.body, s=b.style;
+  if(THEMES.includes(d.theme)) b.dataset.theme=d.theme; else delete b.dataset.theme;
+  const a=d.accent||"";
+  if(/^#[0-9a-f]{6}$/i.test(a)){
+    const n=parseInt(a.slice(1),16), lum=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;
+    s.setProperty("--ac",a); s.setProperty("--ac2","color-mix(in srgb,"+a+" 60%,#000)"); s.setProperty("--on",lum>.6?"#1C0A12":"#fff");
+  } else ["--ac","--ac2","--on"].forEach(p=>s.removeProperty(p));
+}
+async function showCommunity(d){
+  const el=$("community"); el.hidden=true;
+  if(!window.sb || !/^[a-z0-9-]{2,30}$/.test(d.course||"")) return;
+  try{
+    const {data}=await sb.from("communities").select("label,invite_url").eq("key",d.course).maybeSingle();
+    if(cur && cur.d===d && data && /^https:\/\//i.test(data.invite_url)){ el.href=data.invite_url; el.textContent="Join the "+data.label+" community"; el.hidden=false; }
+  }catch{}
+}
 function body(kind,d){
+  if(kind==="spotify"){ const m=spot(d[0]); return m ? `<div class="spot"><iframe src="https://open.spotify.com/embed/${m.t}/${m.id}" height="${/^(track|episode)$/.test(m.t)?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe></div>` : ""; }
+  if(kind==="qr") return `<div class="qrs">${d.filter(x=>okUrl(x[1])).slice(0,3).map(([l,u])=>{const img=qrImg(u);return `<div class="qr">${img?`<img src="${img}" alt="QR code for ${esc(l)}">`:""}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></div>`}).join("")}</div>`;
   if(kind==="kv") return `<div class="kv">${d.filter(x=>x[1]).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
   if(kind==="chips") return `<div class="chips">${d.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   if(kind==="gal") return `<div class="gal">${Array.isArray(d) ? d.map(src=>`<img src="${esc(src)}" alt="">`).join("") : "<div></div>".repeat(d)}</div>`;
@@ -102,6 +122,7 @@ function setPhoto(src){const p=$("photo");if(src){p.src=src;p.hidden=false}else{
 function render(){
   const d = cur.d;
   document.body.dataset.type = type;
+  applyTheme(d);
   document.querySelectorAll(".switcher button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===type));
   $("editLink").href = $("sampleEdit").href = "editor.html?type=" + type;
   $("sampleNote").hidden = !cur.sample || !!U;
@@ -125,6 +146,7 @@ function render(){
   $("emptyNote").hidden = !(!U && !cur.sample && empty);
   $("emptyEdit").href = "editor.html?type=" + type;
   slideIdx = 0; showSlide(); syncToggle();
+  showCommunity(d);
 }
 function showSlide(){
   const s = cur.d.slides||[];

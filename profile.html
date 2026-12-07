@@ -7,15 +7,14 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="profile.css">
 </head>
-<body class="pf" data-type="personal">
+<body class="pf" data-type="student">
 <header class="topbar">
   <a href="index.html" class="home-link" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Home</a>
   <a href="index.html" class="mini-logo">Tap<span>Next.</span></a>
 </header>
 <div class="switcher" role="tablist" aria-label="Preview profile type">
-  <button role="tab" data-t="personal">Personal</button>
-  <button role="tab" data-t="gamer">Gamer</button>
-  <button role="tab" data-t="athletic">Athletic</button>
+  <button role="tab" data-t="student">Student</button>
+  <button role="tab" data-t="professional">Professional</button>
 </div>
 <main class="card-wrap">
   <header class="hero-pf" id="hero">
@@ -29,6 +28,7 @@
     </div>
   </header>
   <nav class="quick" id="quick" aria-label="Contact"></nav>
+  <a class="community" id="community" href="#" target="_blank" rel="noopener" hidden></a>
   <p class="sample-note" id="emptyNote" hidden>Your profile is still empty. <a href="editor.html" id="emptyEdit">Add your details</a></p>
   <p class="sample-note" id="sampleNote" hidden>This is a sample. <a href="editor.html" id="sampleEdit">Make it yours</a></p>
   <section class="acc" id="acc"></section>
@@ -40,6 +40,7 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="profile.js"></script>
 </body>
 </html>
