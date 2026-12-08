@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscribe | TapNext</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="subscribe.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="logo">Tap<span>Next.</span></a>
+  <div class="nav-actions"><a href="activate.html" class="back-link">My account</a></div>
+</nav>
+<main class="editor-container">
+  <div class="editor-heading">
+    <h1>Subscription promos</h1>
+    <p>Pick your profile type, then pick how long you want to subscribe. The longer you go, the more you save.</p>
+  </div>
+
+  <section class="form-section" id="status" hidden>
+    <h2>Your plans</h2>
+    <ul class="plan-status" id="statusList"></ul>
+  </section>
+
+  <section class="form-section">
+    <h2>1. Profile type</h2>
+    <div class="pay-tabs wide" role="tablist" aria-label="Profile type">
+      <button type="button" role="tab" aria-selected="true" data-plan="student">Student</button>
+      <button type="button" role="tab" aria-selected="false" data-plan="professional">Professional</button>
+    </div>
+    <p class="hint" id="planNote"></p>
+  </section>
+
+  <section class="form-section">
+    <h2>2. Choose a promo</h2>
+    <div class="term-grid" id="terms" role="radiogroup" aria-label="Subscription length"></div>
+  </section>
+
+  <section class="form-section">
+    <h2>3. Pay <span id="amt"></span></h2>
+    <div class="pay-tabs" role="tablist" aria-label="Payment method">
+      <button type="button" role="tab" aria-selected="true" data-m="gcash">GCash</button>
+      <button type="button" role="tab" aria-selected="false" data-m="maribank">MariBank</button>
+    </div>
+    <div class="pay-pane" data-pane="gcash">
+      <img src="gcash-qr.jpg" alt="GCash QR code for TapNext" width="220" loading="lazy">
+      <div class="pay-line"><div><span>Mobile number</span><strong>0970 813 1228</strong></div><button type="button" class="ghost-btn copy-pay" data-copy="09708131228">Copy</button></div>
+    </div>
+    <div class="pay-pane" data-pane="maribank" hidden>
+      <img src="maribank-qr.jpg" alt="MariBank InstaPay QR code for TapNext" width="220" loading="lazy">
+      <div class="pay-line"><div><span>Account name</span><strong>John Carlo Moresca</strong></div><button type="button" class="ghost-btn copy-pay" data-copy="John Carlo Moresca">Copy</button></div>
+    </div>
+    <p class="hint">Scan with any InstaPay-enabled app and send the exact amount. Check the account name first. Transfer fees may apply.</p>
+  </section>
+
+  <section class="form-section">
+    <h2>4. Send your reference number</h2>
+    <div id="gate" hidden>
+      <p class="hint">Your plan is attached to your account. Creating one is free.</p>
+      <a class="primary-btn btn-link" id="gateLink" href="activate.html">Sign in or create account</a>
+    </div>
+    <div id="sendBox">
+      <p class="hint">Find it on your payment receipt. We match it to your payment, then turn your plan on.</p>
+      <div class="auth-stack">
+        <div class="form-group"><label for="pname">Name on the payment <span class="opt">(optional)</span></label><input id="pname" autocomplete="name" placeholder="e.g. Juan Dela Cruz"></div>
+        <div class="form-group"><label for="pref">Reference number</label><input id="pref" autocomplete="off" placeholder="From your GCash or MariBank receipt"></div>
+        <button type="button" class="primary-btn" id="send">I've paid, send details</button>
+      </div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="form-section" id="pending" hidden>
+    <h2>Waiting for confirmation</h2>
+    <ul class="plan-status" id="pendingList"></ul>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="subscribe.js"></script>
+</body>
+</html>
