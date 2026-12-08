@@ -430,16 +430,16 @@ body{background:#fff;font-feature-settings:"ss01";-webkit-font-smoothing:antiali
 
 /* ===== Intro: the card pops up, goes around, then flies into the hero ===== */
 html.intro-on{overflow:hidden;background:#050506}
-.has-intro body>*:not(#intro){transition:opacity .9s ease}
-html.intro-on body>*:not(#intro){opacity:0;animation:introRelease 0s 10s forwards}
+.has-intro body>*:not(#tnIntro){transition:opacity .9s ease}
+html.intro-on body>*:not(#tnIntro){opacity:0;animation:introRelease 0s 10s forwards}
 html.intro-on .hero-card{opacity:0}
 @keyframes introRelease{to{opacity:1}}
 @keyframes introGone{to{visibility:hidden;opacity:0}}
-#intro{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#fff;perspective:1400px;
+#tnIntro{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#fff;perspective:1400px;
   background:radial-gradient(120% 90% at 50% 40%,#17171b 0%,#060607 70%);transition:background .9s ease;animation:introGone 0s 10s forwards}
-#intro.leaving{background:rgba(5,5,6,0);pointer-events:none}
+#tnIntro.leaving{background:rgba(5,5,6,0);pointer-events:none}
 .intro-bg{position:absolute;inset:0;overflow:hidden;transition:opacity .9s ease}
-#intro.leaving .intro-bg,#intro.leaving .intro-word,#intro.leaving .intro-bar,#intro.leaving #introSkip{opacity:0}
+#tnIntro.leaving .intro-bg,#tnIntro.leaving .intro-word,#tnIntro.leaving .intro-bar,#tnIntro.leaving #introSkip{opacity:0}
 .streak{position:absolute;left:-30%;width:160%;height:50vh;border-radius:50%;opacity:0;border-top:2px solid rgba(255,255,255,.5);
   box-shadow:0 -20px 70px rgba(255,255,255,.10);animation:streak 4.6s ease-in-out forwards}
 .s1{top:6%;--r:-8deg;--x0:-16%;--x1:14%;animation-delay:.1s}
@@ -492,10 +492,98 @@ html.intro-on .hero-card{opacity:0}
 .primary-btn::after,.nav-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease}
 .primary-btn:hover::after,.nav-cta:hover::after{transform:translateX(120%)}
 @media(prefers-reduced-motion:reduce){
-  #intro{display:none}.reveal{opacity:1;transform:none;transition:none}.trace{display:none}.hero-card.float{animation:none}
+  #tnIntro{display:none}.reveal{opacity:1;transform:none;transition:none}.trace{display:none}.hero-card.float{animation:none}
 }
-#intro.leaving .intro-word{animation:wordOut .5s ease forwards}
+#tnIntro.leaving .intro-word{animation:wordOut .5s ease forwards}
 @keyframes wordOut{to{opacity:0}}
 .hero-card{left:-110px;top:230px;width:330px}
 @media(max-width:900px){.hero-card{left:-6px;top:190px;width:230px}}
 @media(max-width:900px){.hero-card{left:-4px;top:305px;width:215px;z-index:3}}
+
+/* Hero buttons (rounded, like gave.ph) + info dialogs */
+.hero-actions{gap:12px}
+.hero-actions .primary-btn,.hero-actions .ghost-btn{border-radius:14px;min-height:54px;padding:0 26px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:auto}
+.hero-actions .ghost-btn{background:#fff;border:1px solid #DADADF}
+.hero-actions .ghost-btn:hover{border-color:var(--primary)}
+@media(max-width:520px){.hero-actions .primary-btn{width:100%}.hero-actions .ghost-btn{flex:1 1 auto;padding:0 18px}}
+.tn-modal{border:0;border-radius:24px;padding:34px 32px 30px;width:calc(100% - 32px);max-width:480px;color:var(--text);background:#fff;box-shadow:0 30px 80px rgba(14,14,16,.28)}
+.tn-modal::backdrop{background:rgba(14,14,16,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.tn-modal[open]{animation:modalIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.tn-modal h2{font-size:24px;letter-spacing:-.03em;margin-bottom:12px;padding-right:32px}
+.tn-modal p{font-size:14px;line-height:1.7;color:#55555D;margin-bottom:16px}
+.tn-modal .check-list{margin-bottom:18px}
+.tn-modal .check-list li{font-size:14px}
+.tn-modal .btn-link{display:flex;width:100%;margin-top:6px}
+.tn-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--primary);cursor:pointer}
+.tn-close:hover{background:var(--primary);color:#fff}
+.tn-modal{margin:auto;max-height:calc(100dvh - 32px);overflow:auto}
+
+/* Card back: NFC text + QR for phones without NFC */
+.cc-back{flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:16px}
+.cc-back-text{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.cc-back .cc-nfc-lg{width:40px;height:40px;margin-bottom:2px}
+.cc-qr{flex:none;width:104px;height:104px;padding:8px;border-radius:12px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.cc-qr svg{display:block;width:100%;height:100%}
+
+/* ===== Card preview: everything scales with the card, so it looks right on every screen ===== */
+.cc-float{container-type:inline-size}
+.cc-shadow{width:min(260px,65%)}
+.cc-back-text{flex:1 1 auto}
+.cc-tap,.cc-small{text-wrap:balance}
+@supports (width:1cqw){
+  .cc-face{padding:6.5cqw 7.5cqw;border-radius:4cqw}
+  .cc-top{align-items:center}
+  .cc-logo{font-size:5.5cqw}
+  .cc-top .cc-nfc{width:8.5cqw;height:8.5cqw}
+  .cc-emboss{font-size:max(11px,4.25cqw)}
+  .cc-bottom{gap:1.6cqw}
+  .cc-small{font-size:max(7.5px,2.3cqw);letter-spacing:.12em;line-height:1.35}
+  .cc-back{gap:4cqw;padding:6.5cqw 7.5cqw}
+  .cc-back-text{gap:1.4cqw}
+  .cc-back .cc-nfc-lg{width:10cqw;height:10cqw;margin-bottom:.8cqw}
+  .cc-tap{font-size:max(11px,3.7cqw);line-height:1.2}
+  .cc-qr{width:30cqw;height:30cqw;padding:2.2cqw;border-radius:3cqw}
+}
+@media(max-width:480px){
+  .cc-stage{padding:34px 14px 22px;min-height:0}
+  .cc-shadow{margin-top:20px}
+}
+
+/* Stop the hero from forcing sideways scrolling on narrow phones */
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-copy{min-width:0}
+  .hero h1{overflow-wrap:anywhere}
+}
+html,body{overflow-x:clip}
+
+/* ===== Hero: one shared gutter, buttons in a tidy grid, card + phone that never overlap the text ===== */
+
+/* Navbar uses the same left/right edges as the page content */
+.navbar{padding-inline:max(8%,calc((100% - 1150px)/2))}
+@media(max-width:900px){.navbar{padding-inline:5%}}
+
+/* Buttons: 2 x 2 grid on larger screens, stacked on phones */
+.hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px}
+.hero-actions .primary-btn,.hero-actions .ghost-btn{width:100%;padding:0 14px;white-space:nowrap;text-align:center}
+@media(max-width:520px){
+  .hero-actions{grid-template-columns:1fr}
+  .hero-actions .primary-btn,.hero-actions .ghost-btn{flex:none;padding:0 18px}
+}
+
+/* Stack the hero earlier so the two columns never get too tight */
+@media(max-width:1100px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:48px}
+}
+
+/* Card + phone live inside their own box, so nothing spills onto the buttons */
+.demo{display:block;position:relative;width:100%;max-width:500px;height:440px;margin-inline:auto}
+.demo .phone{position:absolute;right:0;top:14px;margin:0;width:min(250px,64%)}
+.demo .hero-card{z-index:1;left:14px;top:250px;width:min(330px,max(150px,calc(100% - min(250px,64%) + 46px)))}
+@media(max-width:900px){.demo{height:440px}}
+@media(max-width:480px){.demo{transform:none;height:430px}}
+@media(max-width:520px){
+  .demo .phone{width:min(250px,60%)}
+  .demo .hero-card{left:6px;width:min(330px,max(140px,calc(100% - min(250px,60%) + 40px)))}
+}

@@ -1,3 +1,10 @@
+// Paste your shop link here later (TikTok Shop, Shopee, Facebook page...).
+// While it is empty, "Get your card" scrolls to the pricing and payment section.
+const SHOP_URL = "";
+
+// The address the card-back QR code opens. Change this one line if your site address changes.
+const QR_URL = "https://tapnext-sigma.vercel.app/";
+
 // Profile type selection: opens the editor for that type so people can customize everything
 document.querySelectorAll(".select-btn").forEach(button => {
   button.addEventListener("click", () => {
@@ -126,7 +133,7 @@ document.querySelectorAll(".copy-pay").forEach(b => {
   function intro(){
     window.scrollTo(0, 0);
     const el = document.createElement("div");
-    el.id = "intro"; el.setAttribute("aria-hidden", "true");
+    el.id = "tnIntro"; el.setAttribute("aria-hidden", "true");
     el.innerHTML = `<div class="intro-bg"><i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i><span class="glow"></span></div>
       <div class="intro-stage"><div id="introCard"><img src="${hero.src}" alt=""><span class="shine"></span>
         <svg class="intro-trace" viewBox="0 0 758 498"><rect x="1.5" y="1.5" width="755" height="495" rx="34" pathLength="1"/></svg></div></div>
@@ -173,4 +180,27 @@ document.querySelectorAll(".copy-pay").forEach(b => {
     if(still || !hero || !hero.complete){ root.classList.remove("intro-on"); startScrollFx(); }
     else intro();
   } else startScrollFx();
+})();
+
+// Get your card button + info dialogs
+(function(){
+  const g = document.getElementById("getCard");
+  if(g && SHOP_URL){ g.href = SHOP_URL; g.target = "_blank"; g.rel = "noopener"; }
+  document.querySelectorAll("[data-modal]").forEach(b => b.addEventListener("click", () => {
+    const d = document.getElementById("modal-" + b.dataset.modal);
+    if(d && d.showModal) d.showModal(); else if(d) d.setAttribute("open", "");
+  }));
+  document.querySelectorAll("dialog.tn-modal").forEach(d => {
+    d.addEventListener("click", e => { if(e.target === d || e.target.closest("[data-close]")) d.close(); });
+  });
+})();
+
+// QR code on the back of the card preview (for phones without NFC)
+(function(){
+  const box = document.getElementById("ccQr");
+  if(!box || typeof qrcode !== "function") return;
+  try{
+    const q = qrcode(0, "M"); q.addData(QR_URL); q.make();
+    box.innerHTML = q.createSvgTag({cellSize: 4, margin: 0, scalable: true});
+  }catch(e){}
 })();
