@@ -46,7 +46,7 @@ const GALMAX = type === "student" ? 5 : 6;
 const SPOT = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,5}\/)?(?:track|album|playlist|episode|show|artist)\/[A-Za-z0-9]{10,30}/;
 const THEMES = [["","Default","#17171C","#F2A9BD"],["light","Light","#F8F3F4","#A94F68"],["dark","Dark","#0D0D10","#E4E4EC"],["navy","Navy","#122042","#8FB0FF"],["pink","Pink","#2A1019","#F2A9BD"],["green","Green","#11301E","#8FD4A6"]];
 const ACCENTS = [["#E9B5C2","Pink"],["#B9A4FF","Violet"],["#F2A38C","Coral"],["#8FB0FF","Blue"],["#8FD4A6","Mint"],["#F5D067","Gold"],["#A94F68","Rose"]];
-const remote = {signedIn:false, userId:null, email:"", profileId:null, slug:"", published:false, cards:[], pro:null};
+const remote = {signedIn:false, userId:null, email:"", profileId:null, slug:"", published:false, cards:[], pro:null, subs:{}};
 
 const row = (k, a, v = []) => k === "skills"
   ? `<div class="erow"><input data-f aria-label="Skill" placeholder="Skill" value="${esc(v[0])}"><input data-f class="pct" type="number" min="0" max="100" aria-label="Skill level, 0 to 100" placeholder="Level 0-100" value="${esc(v[1])}"><button type="button" class="rm" aria-label="Remove row">×</button></div>`
@@ -173,19 +173,22 @@ async function loadRemote() {
   }
   const c = await sb.from("cards").select("public_id,profile_id,paid_until,plan");
   remote.cards = c.data || [];
-  const sub = await sb.from("subscriptions").select("paid_until").eq("plan", "professional").maybeSingle();
-  remote.pro = sub.data && sub.data.paid_until ? new Date(sub.data.paid_until) : null;
+  const sub = await sb.from("subscriptions").select("plan,paid_until");
+  remote.subs = {};
+  (sub.data || []).forEach(x => { if (x.paid_until) remote.subs[x.plan] = new Date(x.paid_until); });
+  remote.pro = remote.subs.professional || null;
 }
 function publishHTML() {
-  if (!remote.signedIn) return `<section class="form-section"><h2>Publish</h2><p>Sign in to save your profile online and get a link you can share. <a class="inline-link" href="activate.html?next=${nextUrl()}">Sign in or activate your card</a></p></section>`;
+  if (!remote.signedIn) return `<section class="form-section"><h2>Publish</h2><p>Sign in to save your profile online and get a link you can share. <a class="inline-link" href="activate.html?next=${nextUrl()}">Sign in or create a free account</a></p></section>`;
   const assignOn = !remote.cards.some(c => c.profile_id) || remote.cards.some(c => c.profile_id && c.profile_id === remote.profileId);
   const assign = remote.cards.length ? `<div class="form-group"><label class="check"><input type="checkbox" id="assign" ${assignOn ? "checked" : ""}> Open this profile when my card is tapped</label></div>` : "";
   const isPro = type === "professional";
-  const ends = isPro ? remote.pro : remote.cards.map(c => c.paid_until ? new Date(c.paid_until) : null).filter(Boolean).sort((x, y) => y - x)[0];
+  const ends = remote.subs[type];
   const active = !!ends && ends > new Date();
-  const plan = (!isPro && !remote.cards.length) ? "" : active
-    ? `<p class="hint">Your ${isPro ? "Professional" : "Student"} plan is active until ${esc(ends.toLocaleDateString())}.</p>`
-    : `<p class="hint" style="color:#B3261E;font-weight:600">${isPro ? "Professional is a separate monthly plan." : "Your ₱5 monthly plan is not active."} Your public link stays hidden until it is. Pay by GCash or Maribank to 09708131228 and send your receipt. <a class="inline-link" href="index.html#pricing">Payment details</a></p>`;
+  const name = isPro ? "Professional" : "Student";
+  const plan = active
+    ? `<p class="hint">Your ${name} plan is active until ${esc(ends.toLocaleDateString())}. <a class="inline-link" href="subscribe.html?plan=${type}">Renew</a></p>`
+    : `<p class="hint" style="color:#B3261E;font-weight:600">You can build your profile for free. To make it public, you need an active ${name} plan. <a class="inline-link" href="subscribe.html?plan=${type}">See subscription promos</a></p>`;
   return `<section class="form-section"><h2>Publish</h2><p>Pick a link name, then turn on Public so people can open your profile.</p>
     <div class="form-group"><label for="slug">Link name</label><input id="slug" value="${esc(remote.slug)}" placeholder="e.g. alex-rivera" maxlength="30" autocapitalize="off" autocomplete="off"><p class="hint" id="pubLink"></p></div>
     <div class="form-group"><label class="check"><input type="checkbox" id="pub" ${remote.published ? "checked" : ""}> Make my profile public</label></div>${plan}${assign}</section>`;
@@ -206,11 +209,6 @@ async function boot() {
   try { await loadRemote(); } catch (e) { console.error(e); }
   try { await loadCommunities(); } catch (e) { console.error(e); }
   if (window.sb && !remote.signedIn) { location.replace("activate.html?plan=" + type + "&next=" + nextUrl()); return; }
-  if (remote.signedIn && !remote.cards.some(c => c.plan === type)) {
-    const other = remote.cards[0] && remote.cards[0].plan;
-    $(".editor-container").innerHTML = `<div class="form-section"><h2>${other ? "This is a " + esc(NAMES[other]) + " account" : "Activate your card first"}</h2><p>${other ? "Your account uses the " + esc(NAMES[other]) + " plan, so you can only build a " + esc(NAMES[other]) + " profile. " : "Enter the Activation Code you received after paying to build your profile. "}</p><a class="primary-btn btn-link" href="${other ? "editor.html?type=" + other : "activate.html?plan=" + type}">${other ? "Open my " + esc(NAMES[other]) + " profile" : "Enter my code"}</a></div>`;
-    return;
-  }
   build(); markPick(); showLink(); showAcct();
 }
 
