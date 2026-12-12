@@ -1,0 +1,28 @@
+/* TapNext black and white theme. Load AFTER style.css (and editor.css). Remove the link to go back. */
+:root{
+  --bg:#FFFFFF;--text:#111113;--muted:#62626B;
+  --primary:#111113;--primary-light:#2A2A2F;--primary-dark:#000;
+  --accent:#111113;--accent-light:#8A8A93;--accent-soft:#F1F1F3;
+  --border:rgba(17,17,19,.14);--glass-border:rgba(17,17,19,.08);--line:rgba(17,17,19,.1);
+}
+html,body{background:#fff}
+body{background:#fff;color:var(--text)}
+.navbar{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.logo,.logo span,h1 span{color:#111113}
+/* clean light-gray cards with thin borders */
+.form-section,.info-box,.feat-grid li,.steps li,.plan,.price-box,.notes,.perfect-list li,.pay-wide,.method,.profile-card{background:#F6F6F7;border:1px solid rgba(17,17,19,.09);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.form-section:hover{box-shadow:0 6px 20px rgba(17,17,19,.06)}
+/* inputs and chips: white */
+.form-group input,.form-group textarea,.form-group select,.erow input{background:#fff;border:1px solid rgba(17,17,19,.16);color:var(--text)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus,.erow input:focus{border-color:#111113;box-shadow:0 0 0 3px rgba(17,17,19,.10)}
+.pk,.btn-sm,.rm{background:#fff;border:1px solid rgba(17,17,19,.14);color:#111113}
+.pk:hover,.btn-sm:hover{border-color:#111113;color:#111113}
+.pk[aria-checked=true]{border-color:#111113;box-shadow:0 0 0 2px #111113}
+.add-btn{color:#111113;border-color:#111113;background:none}.add-btn:hover{background:#fff}
+/* buttons: solid black */
+.primary-btn,.select-btn,.nav-cta{background:#111113;border-color:#111113;color:#fff;box-shadow:none}
+.primary-btn:hover,.select-btn:hover,.nav-cta:hover{background:#2A2A2F;border-color:#2A2A2F;color:#fff}
+.savebar{background:rgba(255,255,255,.94);box-shadow:0 -6px 20px rgba(17,17,19,.05)}
+.inline-link{color:#111113;text-decoration:underline}
+.photo-edit img,.photo-edit .ph{background:#E9E9EC;color:#111113}
+.clear-btn{color:var(--muted)}

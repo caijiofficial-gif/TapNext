@@ -41,6 +41,7 @@ const SCHEMA = {
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY(type)) || localStorage.getItem("nfc_profile_" + (LEGACY[type] || type))) || {}; } catch {}
 let photo = saved.photo || "";
+let bgPhoto = saved.bgPhoto || "";
 let theme = saved.theme || "", accent = saved.accent || "", communities = [];
 const GALMAX = type === "student" ? 5 : 6;
 const SPOT = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,5}\/)?(?:track|album|playlist|episode|show|artist)\/[A-Za-z0-9]{10,30}/;
@@ -73,7 +74,7 @@ let L = saved.links || {};
 function appearanceHTML() {
   return `<section class="form-section"><h2>Colors</h2><p>Choose a theme, then add an accent color to combine with it. Auto uses the theme's own color.</p>
     <div class="form-group"><span class="lbl">Theme</span><div class="pick" role="radiogroup" aria-label="Theme">${THEMES.map(([v, n, bg, ac]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-th="${v}"><i style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></i>${n}</button>`).join("")}</div></div>
-    <div class="form-group"><span class="lbl">Accent color</span><div class="pick" role="radiogroup" aria-label="Accent color"><button type="button" class="pk" role="radio" aria-checked="false" data-ac=""><i style="background:#ddd"></i>Auto</button>${ACCENTS.map(([c, n]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-ac="${c}"><i style="background:${c}"></i>${n}</button>`).join("")}<span class="pk custom" aria-checked="false"><i style="background:conic-gradient(#f55,#fd5,#5d5,#5df,#55f,#f5f,#f55)"></i>Custom<input type="color" id="accCustom" aria-label="Custom accent color" value="#A94F68"></span></div></div></section>`;
+    <div class="form-group"><span class="lbl">Accent color</span><div class="pick" role="radiogroup" aria-label="Accent color"><button type="button" class="pk" role="radio" aria-checked="false" data-ac=""><i style="background:#ddd"></i>Auto</button>${ACCENTS.map(([c, n]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-ac="${c}"><i style="background:${c}"></i>${n}</button>`).join("")}<span class="pk custom" aria-checked="false"><i style="background:conic-gradient(#f55,#fd5,#5d5,#5df,#55f,#f5f,#f55)"></i>Custom<input type="color" id="accCustom" aria-label="Custom accent color" value="#A94F68"></span><label class="pk" id="bgPick"><i style="background:linear-gradient(135deg,#8FB0FF,#8FD4A6)"></i>Background photo<input type="file" id="bgIn" accept="image/*" hidden></label><button type="button" class="pk" id="bgRm">Remove background</button></div></div></section>`;
 }
 function communityHTML() {
   if (!SCHEMA.community || !communities.length) return "";
@@ -86,6 +87,11 @@ function markPick() {
   $$("[data-ac]").forEach(b => b.setAttribute("aria-checked", b.dataset.ac.toLowerCase() === cur));
   const c = $("#accCustom");
   if (c) { if (/^#[0-9a-f]{6}$/i.test(accent)) c.value = accent; c.parentElement.setAttribute("aria-checked", !!cur && !pre.includes(cur)); }
+}
+function showBg() {
+  document.body.classList.toggle("has-bg", !!bgPhoto);
+  document.body.style.setProperty("--user-bg", bgPhoto ? `url("${bgPhoto}")` : "none");
+  const b = $("#bgRm"); if (b) b.hidden = !bgPhoto;
 }
 function spotHint() {
   const i = $("[data-spot]"), h = $("[data-spothint]"); if (!i || !h) return;
@@ -100,7 +106,7 @@ async function loadCommunities() {
 }
 function build() {
   $("#title").textContent = `Build your ${NAMES[type].toLowerCase()} profile`;
-  $("#tabs").innerHTML = Object.keys(NAMES).map(t => `<a href="editor.html?type=${t}" ${t === type ? 'aria-current="page"' : ""}>${NAMES[t]}</a>`).join("");
+  $("#tabs").hidden = true;
   $("#form").innerHTML = `
   <section class="form-section"><h2>Photo</h2><p>Shown at the top of your profile. It is resized to fit and saved on this device.</p>
     <div class="photo-edit"><img id="pPrev" alt="Profile photo preview" ${photo ? `src="${esc(photo)}"` : "hidden"}><div class="ph" id="pPh" ${photo ? "hidden" : ""}>?</div>
@@ -154,7 +160,7 @@ function collect() {
     }).filter(f => f[0]);
     return [s.i, s.t, s.k, d];
   });
-  return {name:g("name") || "Your name", sub:g("sub"), loc:g("loc"), phone, email, links, quick, photo,
+  return {name:g("name") || "Your name", sub:g("sub"), loc:g("loc"), phone, email, links, quick, photo, bgPhoto,
           slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, course: $("#course") ? $("#course").value : (saved.course || "")};
 }
 
@@ -168,7 +174,7 @@ async function loadRemote() {
   remote.signedIn = true; remote.userId = session.user.id; remote.email = session.user.email || "";
   const { data } = await sb.from("profiles").select("id,slug,published,data").eq("owner_id", remote.userId).eq("type", type).maybeSingle();
   if (data) {
-    saved = data.data || {}; photo = saved.photo || ""; L = saved.links || {}; theme = saved.theme || ""; accent = saved.accent || "";
+    saved = data.data || {}; photo = saved.photo || ""; bgPhoto = saved.bgPhoto || ""; L = saved.links || {}; theme = saved.theme || ""; accent = saved.accent || "";
     remote.profileId = data.id; remote.slug = data.slug || ""; remote.published = data.published;
   }
   const c = await sb.from("cards").select("public_id,profile_id,paid_until,plan");
@@ -209,7 +215,7 @@ async function boot() {
   try { await loadRemote(); } catch (e) { console.error(e); }
   try { await loadCommunities(); } catch (e) { console.error(e); }
   if (window.sb && !remote.signedIn) { location.replace("activate.html?plan=" + type + "&next=" + nextUrl()); return; }
-  build(); markPick(); showLink(); showAcct();
+  build(); markPick(); showBg(); showLink(); showAcct();
 }
 
 function status(m, err) { const s = $("#status"); s.textContent = m; s.className = err ? "err" : ""; }
@@ -258,12 +264,19 @@ form.addEventListener("click", e => {
   if (add && SCHEMA.sections[add.dataset.add].k === "qr" && $$(".erow", add.closest("section")).length >= 3) { status("You can add up to 3 QR codes.", true); return; }
   if (add) { const s = SCHEMA.sections[add.dataset.add]; $("[data-rows]", add.closest("section")).insertAdjacentHTML("beforeend", row(s.k, s.a)); $("[data-rows] .erow:last-child input", add.closest("section")).focus(); }
   if (rm) { const r = rm.closest(".erow, figure"); r.remove(); queue(); }
+  if (e.target.id === "bgRm") { bgPhoto = ""; showBg(); queue(); }
   if (e.target.id === "pRm") { photo = ""; $("#pPrev").hidden = true; $("#pPh").hidden = false; queue(); }
 });
 form.addEventListener("change", async e => {
   if (e.target.id === "pIn" && e.target.files[0]) {
     const url = await resize(e.target.files[0], 800, .8);
     if (url) { photo = url; $("#pPrev").src = url; $("#pPrev").hidden = false; $("#pPh").hidden = true; queue(); }
+  }
+  if (e.target.id === "bgIn" && e.target.files[0]) {
+    const url = await resize(e.target.files[0], 1280, .7);
+    if (url) { bgPhoto = url; showBg(); queue(); }
+    else status("That file could not be read. Try a JPG or PNG.", true);
+    e.target.value = "";
   }
   if (e.target.matches("[data-galin]")) {
     const box = $("[data-gal]", e.target.closest("section"));

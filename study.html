@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Reviewer | TapNext</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="colors.css">
+<style>
+body{background:#fff}
+.st{max-width:760px;margin:0 auto;padding:60px 5% 80px}
+.st h1{font-size:32px;letter-spacing:-.03em;margin-bottom:6px}.st .lead{color:var(--muted);font-size:14px;margin-bottom:22px;line-height:1.6}
+.box{background:#F6F6F7;border:1px solid rgba(17,17,19,.09);border-radius:22px;padding:22px;box-shadow:none;margin-bottom:16px}
+#res .box{background:#fff}
+.drop{display:block;border:1.5px dashed #111113;border-radius:16px;padding:30px;text-align:center;cursor:pointer;font-size:14px;font-weight:600;background:rgba(255,255,255,.6)}
+.drop small{display:block;color:var(--muted);font-weight:400;margin-top:6px}
+.msg{font-size:13px;margin-top:12px;color:var(--muted)}.msg.err{color:#B3261E;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:10px 18px;border-radius:50px;border:1px solid var(--border);background:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.topic{margin-bottom:18px}.topic h3{font-size:15px;margin-bottom:6px;color:#111113}.topic li{margin:0 0 5px 18px;font-size:14px;line-height:1.7}
+.q{margin-bottom:20px}.q p{font-weight:700;font-size:14px;margin-bottom:8px}
+.ch{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:6px;border-radius:12px;border:1px solid var(--border);background:#F6F6F7;font:inherit;font-size:13px;cursor:pointer}
+.ch.ok{background:#E6F4EA;border-color:#2E9E57}.ch.no{background:#FCE8E6;border-color:#B3261E}
+.why{font-size:12px;color:var(--muted);margin-top:4px}
+.fc{min-height:170px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:22px;background:#111113;color:#fff;font-size:18px;font-weight:600;cursor:pointer;line-height:1.5}
+.fc.back{background:#fff;color:#111113;border:1px solid #111113}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--muted);gap:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a>
+<div class="nav-actions"><a href="editor.html?type=student" class="back-link">Back to profile</a></div></nav>
+<main class="st">
+  <h1>AI Reviewer</h1>
+  <p class="lead">Upload your lesson (PDF, PPTX or TXT) and get a reviewer, a short summary, a practice quiz and flashcards. For Student plans only.</p>
+  <div class="box" id="gate" hidden></div>
+  <div class="box" id="up">
+    <label class="drop" for="f">Tap to choose a file<small>PDF, PPTX or TXT. Scanned pages without text will not work.</small></label>
+    <input type="file" id="f" accept=".pdf,.pptx,.txt" hidden>
+    <p class="msg" id="msg"></p>
+  </div>
+  <div id="res" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="rev" aria-selected="true">Reviewer</button>
+      <button role="tab" data-v="sum">Summary</button>
+      <button role="tab" data-v="quiz">Quiz</button>
+      <button role="tab" data-v="cards">Flashcards</button>
+    </div>
+    <div class="box" id="v"></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let R = null, view = "rev", card = 0, flipped = false;
+const msg = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg" + (err ? " err" : ""); };
+
+(async () => {
+  if (!window.sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.replace("activate.html?plan=student&next=study.html"); return; }
+  const { data } = await sb.from("subscriptions").select("paid_until").eq("plan", "student").maybeSingle();
+  if (!data || new Date(data.paid_until) <= new Date()) {
+    $("#gate").hidden = false; $("#up").hidden = true;
+    $("#gate").innerHTML = 'The AI Reviewer needs an active Student plan. <a class="inline-link" href="subscribe.html?plan=student">See plans</a>';
+  }
+})();
+
+async function readFile(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext === "txt") return file.text();
+  const buf = await file.arrayBuffer();
+  if (ext === "pdf") {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let t = "";
+    for (let i = 1; i <= pdf.numPages && t.length < 45000; i++) {
+      const c = await (await pdf.getPage(i)).getTextContent();
+      t += c.items.map(x => x.str).join(" ") + "\n";
+    }
+    return t;
+  }
+  if (ext === "pptx") {
+    const zip = await JSZip.loadAsync(buf);
+    const names = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+      .sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+    let t = "";
+    for (const n of names) {
+      const xml = await zip.files[n].async("string");
+      t += [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m => m[1]).join(" ") + "\n";
+    }
+    return t;
+  }
+  throw new Error("Please choose a PDF, PPTX or TXT file.");
+}
+
+$("#f").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  if (file.size > 15 * 1024 * 1024) return msg("That file is over 15 MB.", true);
+  try {
+    msg("Reading your file...");
+    const text = (await readFile(file)).replace(/\s+/g, " ").trim();
+    msg("Making your study tools. This can take up to a minute...");
+    const { data, error } = await sb.functions.invoke("study", { body: { text, title: file.name } });
+    if (error) {
+      let m = "Something went wrong. Please try again.";
+      try { m = (await error.context.json()).error || m; } catch (_) {}
+      return msg(m, true);
+    }
+    R = data; card = 0; flipped = false; view = "rev";
+    $("#res").hidden = false; msg(`Done. You have ${data.left} upload${data.left === 1 ? "" : "s"} left this month.`);
+    render();
+  } catch (err) { msg(err.message || "Could not read that file.", true); }
+  e.target.value = "";
+};
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  view = b.dataset.v; card = 0; flipped = false;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  render();
+});
+
+function render() {
+  const v = $("#v");
+  if (view === "rev") v.innerHTML = (R.reviewer || []).map(t => `<div class="topic"><h3>${esc(t.topic)}</h3><ul>${(t.points || []).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`).join("");
+  if (view === "sum") v.innerHTML = `<p style="font-size:14px;line-height:1.8">${esc(R.summary)}</p>`;
+  if (view === "quiz") {
+    v.innerHTML = (R.quiz || []).map((q, i) => `<div class="q"><p>${i + 1}. ${esc(q.q)}</p>${q.choices.map((c, j) => `<button class="ch" data-i="${i}" data-j="${j}">${esc(c)}</button>`).join("")}<div class="why" id="w${i}"></div></div>`).join("");
+    v.querySelectorAll(".ch").forEach(b => b.onclick = () => {
+      const i = +b.dataset.i, j = +b.dataset.j, q = R.quiz[i];
+      v.querySelectorAll(`.ch[data-i="${i}"]`).forEach((x, k) => { x.disabled = true; x.classList.toggle("ok", k === q.answer); if (k === j && j !== q.answer) x.classList.add("no"); });
+      $("#w" + i).textContent = q.why || "";
+    });
+  }
+  if (view === "cards") {
+    const c = R.flashcards[card];
+    v.innerHTML = `<div class="fc ${flipped ? "back" : ""}" id="fc">${esc(flipped ? c.a : c.q)}</div><div class="row"><button class="btn-sm" id="pv">Back</button><span>${card + 1} of ${R.flashcards.length} · tap card to flip</span><button class="btn-sm" id="nx">Next</button></div>`;
+    $("#fc").onclick = () => { flipped = !flipped; render(); };
+    $("#pv").onclick = () => { card = (card - 1 + R.flashcards.length) % R.flashcards.length; flipped = false; render(); };
+    $("#nx").onclick = () => { card = (card + 1) % R.flashcards.length; flipped = false; render(); };
+  }
+}
+</script>
+</body>
+</html>

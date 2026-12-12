@@ -1,0 +1,45 @@
+/* TapNext dark professional theme (graphite + blue). Load AFTER style.css (and editor.css). Remove the link to go back to light. */
+:root{
+  --bg:#0A0D12;--text:#F4EEF0;--muted:#B9ADB1;
+  --primary:#F4EEF0;--primary-light:#E6DDE0;--primary-dark:#FFFFFF;
+  --accent:#8DB4FF;--accent-light:#8DB4FF;--accent-soft:rgba(141,180,255,.14);
+  --border:rgba(255,255,255,.13);--glass-border:rgba(255,255,255,.13);--line:rgba(255,255,255,.1);
+  --shadow:0 18px 50px rgba(0,0,0,.35);--shadow-hover:0 22px 60px rgba(0,0,0,.5);
+  --glass:rgba(255,255,255,.06);--ink:#0A1020;
+}
+html,body{background:#0A0D12;color:var(--text)}
+body{background:radial-gradient(900px 520px at 12% -5%,rgba(79,125,243,.14),transparent 62%),#0A0D12;background-attachment:fixed}
+/* nav */
+.navbar{background:rgba(12,16,24,.72);border-bottom:1px solid rgba(255,255,255,.09);box-shadow:none}
+.logo{color:#fff}.logo span{color:var(--accent-light)}
+.back-link,.nav-actions a{color:#CFC3C7}
+/* cards and panels */
+.form-section,.info-box,.feat-grid li,.steps li,.profile-card,.price-box,.notes,.plan,.pay-wide,.method,.perfect-list li,.savebar,.modal,dialog.tn-modal{
+  background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:0 18px 50px rgba(0,0,0,.30);color:var(--text)}
+dialog.tn-modal{background:#12161F}
+.savebar{background:rgba(12,16,24,.85);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+/* text */
+h1,h2,h3,h4,.editor-heading h1,.form-section h2,.form-group label,.lbl{color:#fff}
+p,li,.hint,#status,.editor-heading p,.form-section>p{color:var(--muted)}
+#status.err{color:#FF8A80}
+a{color:inherit}.inline-link{color:var(--accent-light)}
+/* inputs */
+.form-group input,.form-group textarea,.form-group select,.erow input,input,textarea,select{background:rgba(255,255,255,.06);border:1px solid var(--border);color:#fff}
+::placeholder{color:#8E8287}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus,.erow input:focus{background:rgba(255,255,255,.10);border-color:var(--accent-light);box-shadow:0 0 0 4px rgba(141,180,255,.18)}
+/* main buttons: pink with dark text */
+.primary-btn,.select-btn,.nav-cta{background:var(--accent-light);border-color:var(--accent-light);color:var(--ink);box-shadow:0 8px 22px rgba(79,125,243,.30)}
+.primary-btn:hover,.select-btn:hover,.nav-cta:hover{background:#A9C6FF;border-color:#A9C6FF;color:var(--ink)}
+/* secondary buttons and chips */
+.btn-sm,.ghost-btn,.pk,.type-tabs a,.rm,.cc-flip{background:rgba(255,255,255,.07);color:#F4EEF0;border:1px solid var(--border)}
+.btn-sm:hover,.ghost-btn:hover,.pk:hover,.type-tabs a:hover,.add-btn:hover{border-color:var(--accent-light);color:#fff;background:rgba(141,180,255,.12)}
+.pk[aria-checked=true],.type-tabs a[aria-current=page]{background:rgba(141,180,255,.18);border-color:var(--accent-light);color:#fff;box-shadow:0 0 0 3px rgba(141,180,255,.16)}
+.rm:hover{background:var(--accent-light);color:var(--ink)}
+.add-btn{color:var(--accent-light);border-color:var(--accent-light);background:none}
+.clear-btn{color:var(--muted)}
+.photo-edit img,.photo-edit .ph{background:rgba(141,180,255,.16);color:var(--accent-light)}
+.gal-edit figure{border-color:var(--border)}
+/* custom background photo on the editor */
+body.has-bg::before{background:linear-gradient(rgba(10,13,18,.58),rgba(10,13,18,.58)),var(--user-bg) center/cover no-repeat}
+.has-bg .editor-heading{background:rgba(12,16,24,.72);backdrop-filter:blur(14px)}
+.has-bg .clear-btn{background:rgba(12,16,24,.8);color:#fff}
