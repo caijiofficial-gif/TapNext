@@ -17,7 +17,7 @@ const SCHEMA = {
     community: true,
     slides: ["Who you are", "What you are up to now", "How people can reach you"],
     sections: [
-      {i:"user",  t:"About me", k:"kv", labels:["Birthday","Hometown","Course","Year"]},
+      {i:"user",  t:"About me", k:"kv", labels:["Birthday","Hometown","Course","Grade or year level"]},
       {i:"star",  t:"Interests", k:"chips", hint:"Separate with commas, e.g. guitar, travel, coffee"},
       {i:"music", t:"Favorite music", k:"list", a:["Song","Artist"], add:"song"},
       {i:"grid",  t:"Gallery", k:"gal"},
@@ -26,15 +26,18 @@ const SCHEMA = {
       {i:"grid",  t:"QR codes", k:"qr", a:["Label, e.g. My portfolio","Link"], add:"QR code"},
       {i:"music", t:"Audio sample", k:"audio", d:"Singers, musicians and creators can upload a short clip. Visitors choose whether to press play."},
       {i:"video", t:"Videos", k:"video", d:"Add up to 4 videos from YouTube, TikTok or Facebook. YouTube videos play right on your profile.", a:["Title, e.g. School recital","Video link"], add:"video"},
-      {i:"brief", t:"Projects", k:"list", d:"Projects, activities and things you have made.", a:["Project name","Link or short details"], add:"project"},
-      {i:"trophy",t:"Awards and certificates", k:"list", a:["Award or certificate","Issuer and year"], add:"award"},
-      {i:"star",  t:"Talents and hobbies", k:"chips", hint:"Separate with commas, e.g. singing, chess, basketball"},
+      {i:"brief", t:"School projects and creative work", k:"list", cat:"student", d:"School projects, creative work and performances. Add clips in Videos.", a:["Project name","Link or short details"], add:"project"},
+      {i:"trophy",t:"Certificates and achievements", k:"list", cat:"student", a:["Certificate or achievement","Issuer and year"], add:"award"},
+      {i:"star",  t:"Talents and skills", k:"chips", cat:"student", hint:"Separate with commas, e.g. singing, chess, basketball"},
       {i:"star",  t:"Featured highlights", k:"featured", d:"Up to 3 things you want visitors to notice first. They appear at the top of your profile.", a:["Highlight, e.g. Regional MVP 2026","Short detail"], add:"highlight"},
       {i:"game",  t:"Gaming profile", k:"kv", cat:"gamer", labels:["Username","Main game","Platform","Rank"]},
       {i:"game",  t:"Favorite games", k:"chips", cat:"gamer", hint:"Separate with commas, e.g. Valorant, Mobile Legends, Minecraft"},
       {i:"trophy",t:"Gaming achievements", k:"list", cat:"gamer", d:"Rankings, tournament results and milestones. Add gaming clips in Videos.", a:["Achievement or rank","Game and season"], add:"achievement"},
       {i:"user",  t:"Athlete profile", k:"kv", cat:"athlete", labels:["Sport","Team","Position","Level"]},
-      {i:"trophy",t:"Records and results", k:"list", cat:"athlete", d:"Awards, records and competition results. Add training or game highlights in Videos and Gallery.", a:["Result, award or record","Event and year"], add:"result"}]},
+      {i:"trophy",t:"Records and results", k:"list", cat:"athlete", d:"Awards, records and competition results. Add training or game highlights in Videos and Gallery.", a:["Result, award or record","Event and year"], add:"result"},
+      {i:"cap",   t:"School", k:"kv", cat:"student", labels:["School"]},
+      {i:"game",  t:"Gaming profile links", k:"list", cat:"gamer", d:"Your Steam, Discord, Twitch or in-game profile links.", a:["Platform, e.g. Steam","Profile link"], add:"gaming link"},
+      {i:"star",  t:"Athletic interests", k:"chips", cat:"athlete", hint:"Separate with commas, e.g. running, weight training, volleyball"}]},
   professional: {
     headline: "e.g. Product Designer at Acme",
     slides: ["What you do", "Who you help and how", "How to work with you"],
@@ -106,7 +109,7 @@ function communityHTML() {
 }
 function categoryHTML() {
   if (type !== "personal") return "";
-  return `<section class="form-section"><h2>Profile category</h2><p>Pick what fits you best. It adds the right sections and gives your profile its own look.</p>
+  return `<section class="form-section"><h2>Categories</h2><p>Tap a category to fill in its details. Visitors can switch between Student, Gamer and Athlete on your profile. The one you tap last opens first.</p>
     <div class="pick" role="radiogroup" aria-label="Profile category">${CATS.map(([v, n]) => `<button type="button" class="pk" role="radio" aria-checked="${v === category}" data-cat-pick="${v}">${n}</button>`).join("")}</div></section>`;
 }
 function markCat() {
@@ -133,7 +136,9 @@ async function loadCommunities() {
 }
 function build() {
   $("#title").textContent = `Build your ${NAMES[type].toLowerCase()} profile`;
-  $("#tabs").innerHTML = Object.keys(NAMES).map(t => `<a href="editor.html?type=${t}" ${t === type ? 'aria-current="page"' : ""}>${NAMES[t]}</a>`).join("");
+  $("#tabs").innerHTML = Object.keys(NAMES).map(t => owned && !owned.includes(t)
+    ? `<a href="subscribe.html?plan=${t}" title="Subscribe to unlock">🔒 ${NAMES[t]}</a>`
+    : `<a href="editor.html?type=${t}" ${t === type ? 'aria-current="page"' : ""}>${NAMES[t]}</a>`).join("");
   $("#form").innerHTML = `
   <section class="form-section"><h2>Photo</h2><p>Shown at the top of your profile. It is resized to fit and saved on this device.</p>
     <div class="photo-edit"><img id="pPrev" alt="Profile photo preview" ${photo ? `src="${esc(photo)}"` : "hidden"}><div class="ph" id="pPh" ${photo ? "hidden" : ""}>?</div>
@@ -146,7 +151,7 @@ function build() {
     ${SCHEMA.slides.map((l, i) => `<div class="form-group"><label for="sl${i}">Slide ${i + 1}: ${esc(l)}</label><textarea id="sl${i}" rows="2" maxlength="180">${esc((saved.slides || [])[i])}</textarea></div>`).join("")}</section>
   <section class="form-section"><h2>Links</h2><p>Handles or full links. Only filled ones show on your profile.</p>
     <div class="two">${field("ig", "Instagram", L.ig, 'placeholder="@username"')}${field("fb", "Facebook", L.fb, 'placeholder="username or link"')}${field("tt", "TikTok", L.tt, 'placeholder="@username"')}${field("yt", "YouTube", L.yt, 'placeholder="@channel or link"')}${field("dc", "Discord", L.dc, 'placeholder="invite code or link"')}${field("li", "LinkedIn", L.li, 'placeholder="username or link"')}${field("ms", "Messenger or WhatsApp", L.ms, 'placeholder="username or +63 number"')}${field("web", "Website", L.web, 'placeholder="yoursite.com"')}</div></section>
-  ${communityHTML()}${SCHEMA.sections.map(sectionHTML).join("")}${publishHTML()}`;
+  ${SCHEMA.sections.map((s, i) => s.cat ? sectionHTML(s, i) : "").join("")}${communityHTML()}${SCHEMA.sections.map((s, i) => s.cat ? "" : sectionHTML(s, i)).join("")}${publishHTML()}`;
 }
 
 function resize(file, max, q) {
@@ -194,7 +199,7 @@ function collect() {
       return s.k === "skills" ? [f[0], Math.min(100, Math.max(0, +f[1] || 0))] : f;
     }).filter(f => f[0]);
     if (s.k === "featured") d = d.slice(0, 3);
-    return [s.i, s.t, s.k, d, !$("[data-show]", el).checked ? 1 : (s.cat && s.cat !== category ? 2 : 0)];
+    return [s.i, s.t, s.k, d, !$("[data-show]", el).checked ? 1 : 0, s.cat || ""];
   });
   return {name:g("name") || "Your name", sub:g("sub"), loc:g("loc"), phone, email, links, quick, photo,
           slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || "")};
@@ -221,7 +226,7 @@ async function loadRemote() {
   remote.pro = remote.subs.professional || null;
 }
 function publishHTML() {
-  if (!remote.signedIn) return `<section class="form-section"><h2>Publish</h2><p>Sign in to save your profile online and get a link you can share. <a class="inline-link" href="activate.html?next=${nextUrl()}">Sign in or create a free account</a></p></section>`;
+  if (!remote.signedIn) return `<section class="form-section"><h2>Publish</h2><p>Sign in to save your profile online and get a link you can share. <a class="inline-link" href="login.html?next=${nextUrl()}">Sign in or create a free account</a></p></section>`;
   const assignOn = !remote.cards.some(c => c.profile_id) || remote.cards.some(c => c.profile_id && c.profile_id === remote.profileId);
   const assign = remote.cards.length ? `<div class="form-group"><label class="check"><input type="checkbox" id="assign" ${assignOn ? "checked" : ""}> Open this profile when my card is tapped</label></div>` : "";
   const isPro = type === "professional";
@@ -245,12 +250,20 @@ function showAcct() {
   if (remote.signedIn) {
     a.innerHTML = `<span class="acct-mail">${esc(remote.email)}</span><button type="button" class="link-sm" id="signout">Sign out</button>`;
     $("#signout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
-  } else a.innerHTML = `<a class="back-link" href="activate.html?next=${nextUrl()}">Sign in</a>`;
+  } else a.innerHTML = `<a class="back-link" href="login.html?next=${nextUrl()}">Sign in</a>`;
 }
+let owned = null;   // plans this account has activated
 async function boot() {
   try { await loadRemote(); } catch (e) { console.error(e); }
   try { await loadCommunities(); } catch (e) { console.error(e); }
-  if (window.sb && !remote.signedIn) { location.replace("activate.html?plan=" + type + "&next=" + nextUrl()); return; }
+  if (window.sb && !remote.signedIn) { location.replace("login.html?next=" + nextUrl()); return; }
+  if (window.sb) {
+    const { data, error } = await sb.from("subscriptions").select("plan");
+    if (!error) {
+      owned = data.map(s => s.plan);
+      if (!owned.includes(type)) { location.replace(owned.length ? "editor.html?type=" + owned[0] : "activate.html"); return; }
+    }
+  }
   build(); markPick(); markCat(); showLink(); showAcct();
 }
 

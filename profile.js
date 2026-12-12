@@ -25,6 +25,12 @@ const I = {
   file:"M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"
 };
 const LBL = {phone:"Call",mail:"Email",msg:"Message",ig:"Instagram",fb:"Facebook",tt:"TikTok",yt:"YouTube",dc:"Discord",li:"LinkedIn",web:"Website"};
+const CATL = {student:"Student", gamer:"Gamer", athlete:"Athlete"};
+const CAT_OF = {"School":"student","School projects and creative work":"student","Certificates and achievements":"student","Talents and skills":"student",
+  "Gaming profile":"gamer","Favorite games":"gamer","Gaming achievements":"gamer","Gaming profile links":"gamer",
+  "Athlete profile":"athlete","Records and results":"athlete","Athletic interests":"athlete"};
+const catOf = s => s[5] || CAT_OF[s[1]] || "";   // older saved profiles have no category on the row, so fall back to the title
+let cat = "";
 const svg = (n,c="") => `<svg class="${c}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 
 const DATA = {
@@ -36,7 +42,13 @@ const DATA = {
       ["star","Interests","chips",["Guitar","Photography","Road trips","Coffee","Gaming"]],
       ["music","Favorite music","list",[["Build My Life","Patrick Barrett"],["Golden Hour","JVKE"]]],
       ["grid","Gallery","gal",6],
-      ["wallet","Payment accounts","copy",[["GCash","09171234567"],["GoTyme","014009757223"]]]]},
+      ["wallet","Payment accounts","copy",[["GCash","09171234567"],["GoTyme","014009757223"]]],
+      ["brief","School projects and creative work","list",[["Campus app","Group project, 2026"]],0,"student"],
+      ["trophy","Certificates and achievements","list",[["Dean's lister","CCS, 2025"]],0,"student"],
+      ["game","Gaming profile","kv",[["Username","alexr"],["Main game","Valorant"],["Platform","PC"],["Rank","Diamond"]],0,"gamer"],
+      ["game","Favorite games","chips",["Valorant","Minecraft","Mobile Legends"],0,"gamer"],
+      ["user","Athlete profile","kv",[["Sport","Basketball"],["Team","CCS Warriors"],["Position","Guard"],["Level","Varsity"]],0,"athlete"],
+      ["trophy","Records and results","list",[["Intramurals MVP","2025"]],0,"athlete"]]},
   professional:{name:"Maya Santos",sub:"Product Designer at Acme",loc:"Manila, PH",phone:"+639181234567",email:"maya@example.com",
     slides:["Product designer helping startups ship clear, usable apps.","6 years across fintech and e-commerce. Open to freelance projects.","Message me to talk about your next product."],
     quick:[["phone","tel:+639181234567"],["mail","mailto:maya@example.com"],["web","#"],["ig","#"]],
@@ -81,7 +93,14 @@ async function getData(){
   }catch{}
   return {d:DATA[type], sample:true};
 }
-async function load(){ cur = await getData(); render(); }
+async function load(){ cur = await getData(); cat = ""; render(); if(U) ownerLink(); }
+// Tapped-card view: give the owner a way back to the editor
+function ownerLink(){
+  if(document.getElementById("ownerLink")) return;
+  const p=document.createElement("p"); p.className="story-link"; p.id="ownerLink";
+  p.innerHTML=`<a href="login.html?next=${encodeURIComponent("editor.html?type="+type)}">Is this your card? Sign in to edit</a>`;
+  document.querySelector(".card-wrap").appendChild(p);
+}
 function hasData(kind,d){
   if(kind==="spotify") return Array.isArray(d) && !!spot(d[0]);
   if(kind==="qr") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
@@ -150,7 +169,7 @@ function body(kind,d){
 
 function setPhoto(src){const p=$("photo");if(src){p.src=src;p.hidden=false}else{p.removeAttribute("src");p.hidden=true}}
 
-function render(){
+function render(keep){
   const d = cur.d;
   document.body.dataset.type = type;
   applyTheme(d);
@@ -160,18 +179,25 @@ function render(){
   document.querySelector(".switcher").hidden = !!U;
   $("editLink").hidden = !!U;
   document.title = (d.name||"Profile") + " | TapNext";
-  const CATL={gamer:"Gamer",athlete:"Athlete",student:"Student"};
-  document.body.dataset.cat = type==="personal" ? (d.category||"") : "";
-  $("name").textContent = d.name; $("sub").textContent = [d.category && type==="personal" ? CATL[d.category] : "", d.sub||""].filter(Boolean).join(" · "); $("loc").textContent = d.loc||"";
+  const secs = d.sections.filter(s=>s[4]!==1 && hasData(s[2],s[3]));
+  // Personal: Student, Gamer and Athlete tabs. The owner previewing sees all three; visitors only see tabs that have something in them.
+  const personal = type==="personal";
+  const shown = !personal ? [] : (U ? Object.keys(CATL).filter(c=>secs.some(s=>catOf(s)===c)) : Object.keys(CATL));
+  if(personal && (!cat || !shown.includes(cat))) cat = shown.includes(d.category) ? d.category : (shown[0]||"");
+  document.body.dataset.cat = personal ? cat : "";
+  $("name").textContent = d.name; $("sub").textContent = [personal && cat ? CATL[cat] : "", d.sub||""].filter(Boolean).join(" · "); $("loc").textContent = d.loc||"";
   setPhoto(d.photo);
   const q = d.quick||[];
   $("quick").hidden = !q.length;
   $("quick").innerHTML = q.map(([i,h0])=>{const h=safeHref(h0);return `<a href="${esc(h)}" aria-label="${esc(LBL[i]||i)}" title="${esc(LBL[i]||i)}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':""}>${svg(i)}</a>`}).join("");
-  const secs = d.sections.filter(s=>!s[4] && hasData(s[2],s[3]));
-  const feat = secs.find(s=>s[2]==="featured"), rest = secs.filter(s=>s[2]!=="featured" && s[2]!=="cta");
+  const feat = secs.find(s=>s[2]==="featured"), body0 = secs.filter(s=>s[2]!=="featured" && s[2]!=="cta");
+  // the open category's own sections first, then the sections every category shares
+  const own = personal ? body0.filter(s=>catOf(s)===cat) : [], common = personal ? body0.filter(s=>!catOf(s)) : body0;
+  const rest = personal ? own.concat(common) : body0;
+  const tabsHTML = personal && shown.length>1 ? `<div class="cat-tabs" role="tablist" aria-label="Profile category">${shown.map(c=>`<button type="button" role="tab" class="cat-tab" data-cat="${c}" aria-selected="${c===cat}">${CATL[c]}</button>`).join("")}</div>${own.length?"":`<p class="cat-empty">No ${CATL[cat].toLowerCase()} details yet.</p>`}` : "";
   const ctaHTML = secs.filter(s=>s[2]==="cta").map(s=>s[3].filter(x=>okUrl(x[1])).map(([t,u],n)=>`<a class="cta-btn${s[0]==="file"?" alt":""}" href="${esc(u)}" target="_blank" rel="noopener">${svg(s[0])}<span>${esc(t)}</span></a>`).join("")).join("");
   const featHTML = feat ? `<div class="featured">${feat[3].slice(0,3).map(([t,dt])=>`<div class="feat-i"><span class="ico">${svg("star")}</span><div><b>${esc(t)}</b>${dt?`<small>${esc(dt)}</small>`:""}</div></div>`).join("")}</div>` : "";
-  $("acc").innerHTML = featHTML + (ctaHTML ? `<div class="ctas">${ctaHTML}</div>` : "") + rest.map(([ic,title,kind,data],n)=>`
+  $("acc").innerHTML = featHTML + (ctaHTML ? `<div class="ctas">${ctaHTML}</div>` : "") + tabsHTML + rest.map(([ic,title,kind,data],n)=>`
     <div class="item${n===0?" open":""}">
       <button class="head" aria-expanded="${n===0}"><span class="ico">${svg(ic)}</span>${esc(title)}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="body"><div><div class="inner">${body(kind,data)}</div></div></div>
@@ -181,8 +207,9 @@ function render(){
   const empty = !secs.length && !(d.slides||[]).length && !q.length;
   $("emptyNote").hidden = !(!U && !cur.sample && empty);
   $("emptyEdit").href = "editor.html?type=" + type;
-  slideIdx = 0; showSlide(); syncToggle();
-  showCommunity(d);
+  if(!keep) slideIdx = 0;
+  showSlide(); syncToggle();
+  if(!keep) showCommunity(d);
 }
 function showSlide(){
   const s = cur.d.slides||[];
@@ -199,9 +226,10 @@ function syncToggle(){
 function setOpen(item,open){item.classList.toggle("open",open);item.querySelector(".head").setAttribute("aria-expanded",open)}
 
 document.addEventListener("click",e=>{
+  const ct=e.target.closest(".cat-tab"); if(ct){cat=ct.dataset.cat;render(true);const a=document.querySelector('.cat-tab[aria-selected="true"]');if(a)a.focus();return}
   const h=e.target.closest(".head"); if(h){const it=h.parentElement;setOpen(it,!it.classList.contains("open"));syncToggle()}
   const c=e.target.closest(".copy"); if(c){navigator.clipboard?.writeText(c.dataset.v).then(()=>toast("Copied "+c.dataset.v),()=>toast("Copy failed"))}
-  const t=e.target.closest(".switcher button"); if(t){type=t.dataset.t;sessionStorage.setItem("selectedProfile",type);history.replaceState(null,"","?type="+type);load()}
+  const t=e.target.closest(".switcher button"); if(t){if(t.classList.contains("locked")){location.href="subscribe.html?plan="+t.dataset.t;return}type=t.dataset.t;sessionStorage.setItem("selectedProfile",type);history.replaceState(null,"","?type="+type);load()}
 });
 document.addEventListener("click",e=>{ const im=e.target.closest(".gal img"); if(im) openLb(im.currentSrc||im.src); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll(".lb").forEach(o=>o.remove()); });
@@ -223,4 +251,24 @@ $("save").onclick = ()=>{
   a.download=String(d.name||"contact").replace(/\s+/g,"_")+".vcf"; a.click(); URL.revokeObjectURL(a.href);
   toast("Contact saved");
 };
-load();
+// Lock a profile type when the signed-in owner has no active plan for it
+async function lockTabs(){
+  if(U || !window.sb) return;
+  try{
+    const {data:{session}} = await sb.auth.getSession();
+    if(!session) return;   // visitors trying the sample can see both
+    const {data,error} = await sb.from("subscriptions").select("plan,paid_until").eq("owner_id",session.user.id);
+    if(error) return;
+    const active = (data||[]).filter(x=>new Date(x.paid_until)>new Date()).map(x=>x.plan);
+    document.querySelectorAll(".switcher button").forEach(b=>{
+      const off = !active.includes(b.dataset.t);
+      b.classList.toggle("locked",off);
+      if(off) b.title = "Locked. Subscribe to unlock."; else b.removeAttribute("title");
+    });
+    if(!active.includes(type) && active.length) type = active[0];
+  }catch{}
+}
+// Keep the photo and contact buttons together so they can stay on screen on computers
+const side=document.createElement("div"); side.className="pf-side";
+$("hero").before(side); ["hero","quick","community","emptyNote","sampleNote"].forEach(id=>side.appendChild($(id)));
+lockTabs().then(load);

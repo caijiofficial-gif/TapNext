@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600;700&display=swap');
 /* Booking / resume buttons, category looks, professional polish. Load after profile.css */
 .ctas{display:grid;gap:10px;margin:0 0 14px}
 .cta-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:700;font-size:14px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.25);transition:transform .2s,filter .2s}
@@ -9,3 +10,79 @@
 .pf[data-type=professional] .hero-text h1{font-weight:700;letter-spacing:-.02em}
 .pf[data-type=professional] .item{border-radius:12px}
 .pf[data-type=professional] .sub{letter-spacing:.02em}
+
+/* Upgrade: two-column public profile on computers. Phones are unchanged. */
+@media(min-width:900px){
+  .pf .topbar,.pf .card-wrap,.pf .switcher{max-width:920px}
+  .pf .card-wrap{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:28px;align-items:start}
+  .pf .card-wrap>*{grid-column:1}
+  .pf .card-wrap>#acc{grid-column:2;grid-row:1/span 7}
+  .pf .hero-pf{min-height:460px}
+  .pf .quick{flex-wrap:wrap}
+}
+
+/* ===== EXECUTIVE STYLE: black and silver, like your card. Delete from this line down to go back. ===== */
+body.pf.pf{--p:#0B0B0D;--p2:#141417;--p3:#202025;--line:#2C2C33;--ink:#F2F1EC;--dim:#A0A0A9;--ac:#CDCFD6!important;--ac2:#6E717B!important;--on:#0B0B0D!important;--bar:rgba(20,20,23,.92);background:#0B0B0D;color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+.pf.pf h1,.pf.pf .mini-logo,.pf.pf .kv b{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
+.pf.pf .home-link,.pf.pf .switcher{background:none;color:var(--ink);border-color:var(--line)}
+.pf.pf .hero-pf{border-radius:18px;border:1px solid #3A3A42;box-shadow:0 30px 60px #000a}
+/* silver sweeps taken from the card design */
+.pf.pf .hero-pf::before{content:"";position:absolute;z-index:1;width:120%;aspect-ratio:1;left:-72%;top:-78%;border:1px solid #CDCFD699;border-radius:50%;box-shadow:0 0 0 14px transparent;outline:1px solid #CDCFD655;outline-offset:14px;pointer-events:none}
+.pf.pf .hero-text h1{font-size:40px}
+.pf.pf .sub{color:#E4E5EA}
+.pf.pf .quick:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pf.pf .quick a{width:auto;border-radius:10px;background:var(--p2)}
+.pf.pf .quick a:hover{background:var(--ink);color:var(--on)}
+/* sections read as one clean document */
+.pf.pf .item{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;margin:0}
+.pf.pf .head{padding:20px 4px;font-size:17px}
+.pf.pf .ico,.pf.pf .item.open .ico{background:none;color:var(--ac);width:26px;height:26px}
+.pf.pf .inner{padding:0 4px 24px 44px}
+.pf.pf .kv{gap:0 24px}
+.pf.pf .kv div,.pf.pf .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
+.pf.pf .kv b{font-size:22px}
+.pf.pf .feat-i{background:linear-gradient(110deg,#24242A,#141417);border:1px solid #45454E;border-radius:14px}
+.pf.pf .save{background:var(--ink);color:var(--on)}
+@media(min-width:900px){.pf.pf .bar{left:auto;right:24px;transform:none;width:340px}}
+@media(max-width:500px){.pf.pf .inner{padding-left:4px}}
+.pf.pf .switcher button.locked{opacity:.55}
+.pf.pf .switcher button.locked::before{content:"🔒 "}
+
+/* Motion and extra UI */
+@media(min-width:900px){
+  .pf.pf .card-wrap{grid-template-rows:none}
+  .pf.pf .card-wrap>.pf-side,.pf.pf .card-wrap>#acc{grid-row:1}
+  .pf.pf .hero-pf{min-height:440px}
+}
+@media(min-width:900px) and (min-height:800px){.pf.pf .pf-side{position:sticky;top:16px}}
+/* contact buttons with names, popping in one by one */
+.pf.pf .quick a{height:68px;align-content:center;justify-items:center;gap:6px;transition:transform .2s,background .2s,color .2s;animation:pop .45s cubic-bezier(.2,1.4,.4,1) backwards}
+.pf.pf .quick a::after{content:attr(aria-label);font-size:10px;font-weight:600;opacity:.7}
+.pf.pf .quick a:hover{transform:translateY(-4px)}
+.quick a:nth-child(2){animation-delay:.05s!important}.quick a:nth-child(3){animation-delay:.1s!important}.quick a:nth-child(4){animation-delay:.15s!important}.quick a:nth-child(5){animation-delay:.2s!important}.quick a:nth-child(n+6){animation-delay:.28s!important}
+/* photo drifts slowly, silver rings pulse like a card tap */
+.pf.pf #photo{animation:drift 18s ease-in-out infinite alternate}
+.pf.pf .hero-pf::before{animation:ring 3.5s ease-in-out infinite}
+.pf.pf .hero-text>*{animation:rise .7s ease backwards}
+.pf.pf .hero-text .sub{animation-delay:.12s}.pf.pf .hero-text .slide{animation-delay:.22s}
+/* sections */
+.pf.pf .head{transition:padding .25s,color .25s}
+.pf.pf .head:hover{padding-left:14px;color:#fff;background:linear-gradient(90deg,#ffffff0d,transparent)}
+.pf.pf .item.open .ico{color:var(--on);background:var(--ac);border-radius:8px;padding:4px;width:30px;height:30px}
+.pf.pf .item.open .inner{animation:rise .4s ease}
+.pf.pf .chips span{background:linear-gradient(120deg,#2A2A31,#17171B);border-color:#4A4A54}
+.pf.pf .gal img{transition:transform .3s}.pf.pf .gal img:hover{transform:scale(1.05)}
+@supports (animation-timeline:view()){.pf.pf .item{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes drift{to{transform:scale(1.08)}}
+@keyframes ring{50%{outline-offset:30px;outline-color:#CDCFD622}}
+@media(prefers-reduced-motion:reduce){.pf.pf *,.pf.pf *::before{animation:none!important;transition:none!important}}
+
+/* Personal profile: Student / Gamer / Athlete tabs */
+.cat-tabs{display:flex;gap:4px;padding:4px;margin:0 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--p2)}
+.cat-tab{flex:1;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--dim);font:600 14px Figtree,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.cat-tab:hover{color:var(--ink)}
+.cat-tab[aria-selected=true]{background:var(--ac);color:var(--on)}
+.cat-empty{margin:0;padding:14px 4px 18px;font-size:13px;color:var(--dim)}
+.pf.pf .cat-tabs{background:none}

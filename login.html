@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>Log in | TapNext</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>.editor-container{max-width:480px;padding-bottom:60px}.editor-heading h1{font-size:40px}</style>
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a><div class="nav-actions"><a href="index.html">Back to home</a></div></nav>
+<main class="editor-container">
+<div class="editor-heading"><h1>Log in</h1><p>Log in to edit your profile.</p></div>
+<form class="form-section" id="f" novalidate>
+  <div class="form-group"><label for="code">Card code</label><input id="code" autocomplete="username" autocapitalize="characters" placeholder="TN-XXXX-XXXX"></div>
+  <div class="form-group"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <button type="submit" class="primary-btn" id="go">Log in</button>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="or-line">forgot it?</div><button type="button" class="google-btn" id="google">Continue with Google</button>
+</form>
+<p class="hint">New card? <a class="inline-link" href="activate.html">Create account</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const n = new URLSearchParams(location.search).get("next") || "";
+const NEXT = /^[\w-]+\.html(\?[\w.\-=&%]*)?$/.test(n) ? n : "editor.html";
+const say = t => { $("#msg").textContent = t; $("#msg").className = "msg err"; };
+if (!window.sb) say("Could not connect. Check your internet and reload.");
+else {
+  sb.auth.getSession().then(({ data }) => { if (data.session) location.replace(NEXT); });
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const code = $("#code").value.trim(), password = $("#pw").value;
+    if (!code || !password) return say("Enter your card code and password.");
+    $("#go").disabled = true;
+    const { data: email, error } = await sb.rpc("card_login_email", { p_code: code, p_password: password });
+    const bad = error || !email || (await sb.auth.signInWithPassword({ email, password })).error;
+    $("#go").disabled = false;
+    if (bad) return say(!error && !email ? "Wrong card code or password." : "Can't log in right now. Try again.");
+    location.replace(NEXT);
+  };
+  $("#google").onclick = async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
+    if (error) say(error.message);
+  };
+}
+</script>
+</body>
+</html>

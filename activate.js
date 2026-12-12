@@ -20,11 +20,11 @@ function setMode(create) {
 }
 $("#tabCreate").onclick = () => setMode(true);
 
-let trial = P || "personal";
+let trial = "";   // nothing is picked until they choose
 const trialTabs = document.querySelectorAll("[data-trial]");
 trialTabs.forEach(b => {
-  b.setAttribute("aria-selected", b.dataset.trial === trial);
-  b.onclick = () => { trial = b.dataset.trial; trialTabs.forEach(x => x.setAttribute("aria-selected", x === b)); };
+  b.setAttribute("aria-checked", b.dataset.trial === trial);
+  b.onclick = () => { trial = b.dataset.trial; trialTabs.forEach(x => x.setAttribute("aria-checked", x === b)); };
 });
 $("#tabSignin").onclick = () => setMode(false);
 setMode(true);
@@ -42,16 +42,25 @@ async function render(session) {
   $("#acctBox").hidden = !hasCard;
   $("#title").textContent = hasCard ? "My account" : "Link your card";
   $("#intro").textContent = hasCard ? "Subscribe to keep your profile public." : "Enter the code from your parcel to start your free trial.";
+  // each plan's free trial is once per account
+  (subs || []).forEach(s => { const t = $("#t-" + s.plan); if (t) t.textContent = "Free trial already used"; });
+  // after the first activation, another card keeps the same plan; the other one is unlocked by subscribing
+  const mine = (subs || [])[0];
+  if (mine) { trial = mine.plan; $(".cats").hidden = true; $("#pick").hidden = true; }
   if (!hasCard) return;
   $("#who").textContent = "Signed in as " + (session.user.email || "your account");
   const now = new Date(), byPlan = Object.fromEntries((subs || []).map(s => [s.plan, new Date(s.paid_until)]));
   $("#plans").innerHTML = Object.keys(PLANS).map(p => {
     const on = byPlan[p] && byPlan[p] > now;
-    return `<li><span>${PLANS[p]}</span><span class="${on ? "on" : "off"}">${on ? "Active until " + fmt(byPlan[p]) : "Not subscribed"}</span></li>`;
+    const days = on ? Math.ceil((byPlan[p] - now) / 864e5) : 0;
+    const status = on ? days + (days === 1 ? " day left" : " days left") + " · until " + fmt(byPlan[p])
+      : byPlan[p] ? "Expired " + fmt(byPlan[p]) : "Not subscribed";
+    const act = byPlan[p]
+      ? `<a class="primary-btn" href="editor.html?type=${p}">Edit ${PLANS[p]}</a><a class="btn-sm" href="subscribe.html?plan=${p}">Renew</a>`
+      : (cards && cards.length ? `<button type="button" class="primary-btn" data-start="${p}">Activate ${p === "personal" ? 30 : 15} days free</button>` : "")
+        + `<a class="ghost-btn" href="subscribe.html?plan=${p}">Subscribe instead</a>`;
+    return `<li class="${byPlan[p] ? "" : "locked"}"><span>${PLANS[p]}</span><span class="${on ? "on" : "off"}">${byPlan[p] ? status : "🔒 Locked"}</span>${act}</li>`;
   }).join("");
-  const first = P || (byPlan.professional && !byPlan.personal ? "professional" : "personal");
-  $("#goSub").href = "subscribe.html?plan=" + first;
-  $("#goSub").textContent = Object.values(byPlan).some(d => d > now) ? "Renew or add a plan" : "Subscribe";
 }
 
 if (!window.sb) {
@@ -102,15 +111,32 @@ if (!window.sb) {
   };
   $("#activate").onclick = async () => {
     const code = $("#code").value.trim();
+    if (!trial) return say("#msg2", "Choose Personal or Professional first.", true);
     if (!code) return say("#msg2", "Enter your card code.", true);
+    const password = $("#cardpw").value;
+    if (password.length < 8) return say("#msg2", "Use at least 8 characters for your password.", true);
     $("#activate").disabled = true; say("#msg2", "Linking…");
     try {
+      const p = await sb.auth.updateUser({ password });   // password first, so a linked card always has a login
+      if (p.error && !/different from the old/i.test(p.error.message)) throw p.error;
       const { error } = await sb.rpc("activate_card", { p_code: code, p_plan: trial });
       if (error) throw error;
       say("#msg2", "Card linked! Your free trial has started. Opening your profile editor…"); $("#code").value = "";
       setTimeout(() => { location.href = "editor.html?type=" + trial; }, 1200);
-    } catch (e) { console.error(e); say("#msg2", /invalid|already/i.test(e.message || "") ? "That code isn't valid or was already used." : "TEMP DEBUG: " + (e.message || "Something went wrong. Try again."), true); }
+    } catch (e) { console.error(e); say("#msg2", /invalid|already/i.test(e.message || "") ? "That code isn't valid or was already used." : "Something went wrong. Try again.", true); }
     finally { $("#activate").disabled = false; }
   };
   $("#signout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 }
+
+// Always show the login form, even if this browser is still signed in
+$("#toLogin").onclick = async () => { if (window.sb) await sb.auth.signOut({ scope: "local" }); location.href = "login.html"; };
+
+// The second plan's free days start only when they tap the button (once per account)
+$("#plans").onclick = async e => {
+  const b = e.target.closest("[data-start]"); if (!b) return;
+  b.disabled = true; b.textContent = "Activating…";
+  const { error } = await sb.rpc("start_trial", { p_plan: b.dataset.start });
+  if (error) { b.disabled = false; b.textContent = "Try again"; return say("#msg2", error.message, true); }
+  location.reload();
+};

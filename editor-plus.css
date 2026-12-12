@@ -57,33 +57,10 @@ body{background-image:radial-gradient(900px 480px at 85% -6%,rgba(205,207,214,.1
 }
 @media(prefers-reduced-motion:reduce){.form-section,.pv-dot{animation:none}}
 
-/* ===== Smooth pass: same calm black, softer movement ===== */
-html{scroll-behavior:smooth}
-body{overflow-x:clip;scrollbar-color:#2A2A30 #070708}
-.pk,.jump button,.type-tabs a,.btn-sm,.add-btn,.rm,.mv,.primary-btn,.pv-view{font-family:Figtree,system-ui,sans-serif;transition:background .25s ease,border-color .25s ease,color .25s ease,transform .15s ease,opacity .25s}
-.pk:active,.jump button:active,.btn-sm:active,.add-btn:active,.primary-btn:active,.pv-view:active{transform:scale(.97)}
-.primary-btn:hover{transform:none}
-.form-section{transition:border-color .3s ease,box-shadow .3s ease;animation-name:fadein}
-@keyframes fadein{from{opacity:0}}
-input:not([type=checkbox]):not([type=radio]):not([type=color]):hover,textarea:hover{border-color:rgba(255,255,255,.24)}
-/* jump bar: sits flush under the top bar, soft fade at both ends */
-.jump{top:calc(64px + env(safe-area-inset-top,0px));background:var(--bg);padding:12px 18px;margin:0 -18px 16px;scroll-behavior:auto;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.jump button:hover:not(.on){background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3);color:var(--ink)}
-.form-section{scroll-margin-top:136px}
-/* View profile button under the preview */
-.pv-view{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:50px;border:1px solid var(--ink);background:var(--ink);color:#070708;font-weight:700;font-size:15px;cursor:pointer}
-.pv-view:hover{background:#fff;border-color:#fff}
-.pv-view span{transition:transform .25s ease}.pv-view:hover span{transform:translateX(4px)}
-.pv-ph{min-height:340px}
+/* Upgrade: working switches */
+.form-group label.check input[type=checkbox],.check input[type=checkbox]{width:40px;min-width:40px;height:24px;padding:0;border:0}
+/* Upgrade: every section button visible on desktop */
 @media(min-width:1100px){
-  .savebar{width:min(1140px,calc(100% - 2*var(--gut)))}
-  .editor-container>.pv{max-height:calc(100vh - 200px);overflow-y:auto;scrollbar-width:none}
-  .pv-view{order:0}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.form-section{animation:none}}
-@media(max-width:640px){
-  .savebar .primary-btn{white-space:nowrap;font-size:13px;padding:0 16px;flex:none}
-  #status{font-size:12px;line-height:1.4}
-  #acct{display:inline}.acct-mail{display:none}
+  .jump{flex-wrap:wrap;overflow:visible}
+  .form-section{scroll-margin-top:180px}
 }

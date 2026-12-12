@@ -11,11 +11,8 @@
   pv.className = "pv"; pv.setAttribute("aria-label", "Live preview and progress");
   pv.innerHTML = `<div class="pv-top"><span class="pv-dot"></span>Live preview</div>
     <div class="pv-ph" id="pvPh"><div class="pv-av" id="pvAv">?</div><h3 id="pvName"></h3><p class="pv-sub" id="pvSub"></p><p id="pvLoc"></p><div class="pv-quick" id="pvQuick"></div><div class="pv-chips" id="pvChips"></div></div>
-    <button type="button" class="pv-view" id="pvView">View profile <span aria-hidden="true">→</span></button>
     <div class="pv-meter"><div class="pv-ring" id="pvRing"><b id="pvPct">0%</b></div><div><strong id="pvMsg"></strong><span id="pvTip"></span></div></div>`;
   main.appendChild(pv);
-  // Same action as the bottom button: save first, then open the profile
-  $("#pvView").onclick = () => $("#view").click();
 
   const val = id => ($("#" + id) ? $("#" + id).value.trim() : "");
   function update() {
@@ -50,26 +47,10 @@
 
   function jump() {
     let j = $(".jump"); if (!j) { j = document.createElement("nav"); j.className = "jump"; j.setAttribute("aria-label", "Jump to section"); $("#tabs").after(j); }
-    secs = $$(".form-section", form).filter(s => !s.hidden && $("h2", s));
+    const secs = $$(".form-section", form).filter(s => !s.hidden && $("h2", s));
     j.innerHTML = secs.map((s, i) => `<button type="button" data-i="${i}">${$("h2", s).textContent}</button>`).join("");
     j.onclick = e => { const b = e.target.closest("button"); if (b) secs[+b.dataset.i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }); };
-    // a normal mouse wheel also slides the bar sideways
-    j.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && j.scrollWidth > j.clientWidth) { e.preventDefault(); j.scrollLeft += e.deltaY; } };
-    spy(true);
   }
-
-  let secs = [], current = -1, ticking = false;
-  function spy(force) {
-    const j = $(".jump"); if (!j || !secs.length) return;
-    let n = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 180) n = i; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) n = secs.length - 1;
-    if (n === current && !force) return;
-    current = n;
-    $$("button", j).forEach((b, i) => { b.classList.toggle("on", i === n); b.setAttribute("aria-current", i === n); });
-    const b = $$("button", j)[n];
-    if (b) j.scrollTo({ left: b.offsetLeft - j.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
-  }
-  addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; spy(); }); }, { passive: true });
 
   function copyLink() {
     const p = $("#pubLink"); if (!p || $("#copyLink")) return;

@@ -14,9 +14,49 @@ const say = (t, err) => { const m = $("#msg"); m.textContent = t; m.className = 
 const fmt = d => new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 const peso = n => "₱" + n.toLocaleString("en-PH");
 
+let mine = null;   // null = not loaded or signed out; otherwise { plan: paid_until }
+const activeUntil = id => mine && mine[id] && new Date(mine[id]) > new Date() ? new Date(mine[id]) : null;
+
+const TRIAL_DAYS = { personal: 30, professional: 15 };
+let hasCard = false;
+// Free days are still waiting: signed in, card linked, and never had this plan
+const trialReady = id => !!mine && hasCard && !mine[id];
+
+const trialBtn = document.createElement("button");
+trialBtn.type = "button"; trialBtn.className = "primary-btn"; trialBtn.hidden = true;
+$("#pay").before(trialBtn);
+trialBtn.onclick = async () => {
+  const chosen = plan;   // remember it in case they switch tabs while waiting
+  trialBtn.disabled = true; say("Activating your free days…");
+  const { error } = await sb.rpc("start_trial", { p_plan: chosen });
+  trialBtn.disabled = false;
+  if (error) return say("Could not start the free trial. " + error.message, true);
+  await refresh(session);
+  say(`Done! ${PLANS[chosen].name} is now free for ${TRIAL_DAYS[chosen]} days.`);
+};
+
+// Words and buttons for the selected plan only
+function drawState() {
+  const p = PLANS[plan], t = cur(), until = activeUntil(plan), had = mine && mine[plan];
+  const days = { "1m": 30, "3m": 90, "12m": 365 }[term];
+  let note = p.note;
+  if (mine) note += until
+    ? ` Active until ${fmt(until)}. Paying ${peso(t.price)} adds ${days} days, so it runs until ${fmt(until.getTime() + days * 864e5)}.`
+    : had ? ` Expired ${fmt(had)}.`
+    : trialReady(plan) ? ` You still have ${TRIAL_DAYS[plan]} free days. They start only when you activate them. If you pay first, the free days are gone.`
+    : " You don't have this plan yet.";
+  trialBtn.hidden = !trialReady(plan);
+  trialBtn.textContent = `Activate ${TRIAL_DAYS[plan]} days free`;
+  $("#planNote").textContent = note;
+  $("#pay").textContent = `${had ? "Renew" : "Subscribe to"} ${p.name} for ${peso(t.price)}`;
+  document.querySelectorAll("[data-plan]").forEach(b => {
+    const id = b.dataset.plan;
+    b.textContent = (trialReady(id) ? "🎁 " : mine && !activeUntil(id) ? "🔒 " : "") + PLANS[id].name;
+  });
+}
+
 function drawTerms() {
   const p = PLANS[plan];
-  $("#planNote").textContent = p.note;
   $("#terms").innerHTML = p.terms.map(t => {
     const full = p.base * t.months, save = full - t.price;
     return `<button type="button" class="term" role="radio" aria-checked="${t.id === term}" data-term="${t.id}">
@@ -27,6 +67,7 @@ function drawTerms() {
   }).join("");
   $("#amt").textContent = peso(cur().price);
   document.querySelectorAll("[data-plan]").forEach(b => b.setAttribute("aria-selected", b.dataset.plan === plan));
+  drawState();
 }
 document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => { plan = b.dataset.plan; drawTerms(); });
 $("#terms").onclick = e => { const b = e.target.closest("[data-term]"); if (b) { term = b.dataset.term; drawTerms(); } };
@@ -36,15 +77,19 @@ async function refresh(s) {
   session = s;
   $("#gate").hidden = !!s; $("#payBox").hidden = !s;
   $("#gateLink").href = "activate.html?next=" + encodeURIComponent("subscribe.html?plan=" + plan);
-  if (!s) { $("#status").hidden = $("#pending").hidden = true; return; }
-  const [{ data: subs }, { data: pend }] = await Promise.all([
+  if (!s) { mine = null; hasCard = false; drawState(); $("#status").hidden = $("#pending").hidden = true; return; }
+  const [{ data: subs }, { data: pend }, { data: cards }] = await Promise.all([
     sb.from("subscriptions").select("plan,paid_until"),
-    sb.from("payments").select("plan,term,created_at").eq("status", "pending").gte("created_at", new Date(Date.now() - 864e5).toISOString()).order("created_at", { ascending: false })
+    sb.from("payments").select("plan,term,created_at").eq("status", "pending").gte("created_at", new Date(Date.now() - 864e5).toISOString()).order("created_at", { ascending: false }),
+    sb.from("cards").select("public_id").limit(1)
   ]);
+  hasCard = !!(cards && cards.length);
   const now = new Date(), label = r => (PLANS[r.plan].terms.find(t => t.id === r.term) || { label: "" }).label;
-  $("#status").hidden = !(subs && subs.length);
-  $("#statusList").innerHTML = (subs || []).filter(x => PLANS[x.plan]).map(x => { const on = new Date(x.paid_until) > now;
-    return `<li><span>${PLANS[x.plan].name}</span><span class="${on ? "on" : "off"}">${on ? "Active until " + fmt(x.paid_until) : "Expired " + fmt(x.paid_until)}</span></li>`; }).join("");
+  mine = subs ? Object.fromEntries(subs.map(x => [x.plan, x.paid_until])) : null;
+  drawState();
+  $("#status").hidden = !mine;
+  $("#statusList").innerHTML = !mine ? "" : Object.keys(PLANS).map(id => { const until = activeUntil(id);
+    return `<li><span>${PLANS[id].name}</span><span class="${until ? "on" : "off"}">${until ? "Active until " + fmt(until) : mine[id] ? "Expired " + fmt(mine[id]) : trialReady(id) ? "🎁 Free trial not used yet" : "🔒 Not subscribed"}</span></li>`; }).join("");
   $("#pending").hidden = !(pend && pend.length);
   $("#pendingList").innerHTML = (pend || []).map(r => `<li><span>${PLANS[r.plan].name} · ${label(r)}</span><span class="off">Started ${fmt(r.created_at)}</span></li>`).join("");
   return subs;
