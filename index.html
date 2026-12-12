@@ -9,28 +9,18 @@
 <meta name="description" content="An NFC card that opens your profile on any phone. Personal from ₱19/month, Professional from ₱29/month.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script>try{var q=/[?&]intro=1/.test(location.search);if(q||(!sessionStorage.tn_intro&&!matchMedia("(prefers-reduced-motion:reduce)").matches))document.documentElement.classList.add("intro-on")}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body>
-<div class="ov" id="ov" aria-hidden="true"><i class="og"></i>
-<div class="owm">Tap<span>Next.</span></div>
-<div class="ost">
-  <div class="opw"><div class="oph"><div class="olk">9:41<small>Wednesday</small></div><div class="opr"><div class="oav"></div><h4>Alex Rivera</h4><p>BSIT · 3rd year</p><span class="obt">Save contact</span><div class="orw"><span>GCash</span><span>Copy</span></div><div class="orw"><span>Instagram</span><span>↗</span></div></div></div><i class="orn r1"></i><i class="orn r2"></i></div>
-  <div class="ocd"><svg viewBox="0 0 24 24"><path d="M9 7.5a6 6 0 0 1 0 9M13 5a10 10 0 0 1 0 14M17 2.5a14 14 0 0 1 0 19"/></svg><b>Tap to open<br>your profile</b><small>tapnext-sigma.vercel.app</small></div>
-  <span class="och oc1">Save contact</span><span class="och oc2">Pay with GCash</span><span class="och oc3">Instagram</span>
-  <div class="ocp k1">Tap your card.</div><div class="ocp k2">Your profile opens instantly.</div><div class="ocp k3">Edit any time. Never reprint.</div>
-</div><i class="opb"></i><button class="osk" id="osk" type="button" aria-hidden="false" aria-label="Skip intro" style="pointer-events:auto">Skip</button></div>
-<script src="assets/js/intro.js"></script>
 <header class="nav"><div class="w"><a href="index.html" class="logo">Tap<span>Next.</span></a>
 <button class="burger" id="bg" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="links" id="lk"><a href="#how">How it works</a><a href="#try">Try it</a><a href="#card">The card</a><a href="#pricing">Pricing</a><a href="story.html">Our story</a><a class="btn" href="activate.html">Get started</a></nav></div></header>
+<nav class="links" id="lk"><a href="#how">How it works</a><a href="#try">Try it</a><a href="#card">The card</a><a href="#pricing">Pricing</a><a href="story.html">Our story</a><a class="btn" data-cta href="activate.html">Activate your card</a></nav></div></header>
 <main>
 <div class="w hero">
   <p class="mono">NFC digital profile · Made in the Philippines</p>
   <h1>One tap.<br>Your whole <span class="o">profile.</span></h1>
   <div class="hrow"><p>Tap the card on any phone and your links, payments and story open instantly. No app. Edit anytime, never reprint.</p>
-  <div class="cta"><a class="btn" href="activate.html">Create free account</a><a class="btn o" href="#try">Try a live profile</a></div></div>
+  <div class="cta"><a class="btn" data-cta href="activate.html">Activate your card</a><a class="btn o" href="#try">Try a live profile</a></div></div>
   <div class="stage" aria-hidden="true">
     <div class="tc face"><svg class="nfc" viewBox="0 0 24 24"><path d="M9 7.5a6 6 0 0 1 0 9M13 5a10 10 0 0 1 0 14M17 2.5a14 14 0 0 1 0 19"/></svg><b>Tap to open<br>your profile</b><small>tapnext-sigma.vercel.app</small></div>
     <div class="ph-w"><i class="ring"></i><i class="ring"></i><div class="ph"><div class="lk">9:41<small>Wednesday</small></div>
@@ -44,7 +34,7 @@
   <p class="mono">01 — How it works</p><h2 style="margin-top:14px">Three moves.<br>Then it runs itself.</h2>
   <div class="steps">
     <div class="rv"><div class="n">1</div><h3>Make an account</h3><p>Google or email. Building your profile is free.</p></div>
-    <div class="rv"><div class="n">2</div><h3>Link your card</h3><p>Type the TN code from your parcel. Linking is free too.</p></div>
+    <div class="rv"><div class="n">2</div><h3>Link your card</h3><p>Type the TN code from your parcel. Your first card starts a free trial: 30 days of Personal or 15 days of Professional.</p></div>
     <div class="rv"><div class="n">3</div><h3>Tap or scan</h3><p>NFC phones tap. Everyone else scans the QR on the back.</p></div>
   </div>
 </div></section>
@@ -96,6 +86,7 @@
     <div class="pl b"><h3>Professional</h3><div class="big" id="pb">₱75</div><p class="nt" id="nb">₱25 a month · save ₱12</p>
       <ul><li>Experience, skills, services</li><li>Portfolio and projects</li><li>Booking and resume buttons</li></ul><a class="btn" href="subscribe.html?plan=professional">Choose Professional</a></div>
   </div>
+  <p class="nt" style="margin-top:18px">First card included: 30 days of Personal or 15 days of Professional free. Then subscribe to keep your profile public.</p>
   <div class="pay"><span>Secure checkout with</span><b>GCash</b><b>Maya</b><b>QR Ph</b><span>Your plan turns on automatically.</span></div>
 </div></section>
 
@@ -105,12 +96,14 @@
   <details><summary>My phone has no NFC.</summary><p>Scan the QR on the back of the card. It opens the same page.</p></details>
   <details><summary>What if my plan ends?</summary><p>Your profile is hidden until you renew. Your data stays saved.</p></details>
   <details><summary>Personal and Professional together?</summary><p>Yes. They are separate plans with separate profiles.</p></details>
-  <details><summary>Is the first card free?</summary><p>Linking your first card gives you one free month of Personal.</p></details></div>
+  <details><summary>Is the first card free?</summary><p>Yes, as a trial. Linking your first card gives you 30 days of Personal or 15 days of Professional, your choice. When it ends, your profile is hidden until you subscribe. Your data stays saved.</p></details></div>
 </div></section>
 
-<section class="end"><div class="w"><h2>Ready when you are.</h2><p>Create a free account and build your profile in minutes.</p><a class="btn" href="activate.html">Get started</a><div class="wm" aria-hidden="true">TapNext.</div></div></section>
+<section class="end"><div class="w"><h2>Ready when you are.</h2><p>Activate your card and build your profile in minutes.</p><a class="btn" data-cta href="activate.html">Activate your card</a><div class="wm" aria-hidden="true">TapNext.</div></div></section>
 </main>
-<footer><div class="w"><span>© 2026 TapNext. All rights reserved.</span><nav><a href="story.html">Our story</a><a href="subscribe.html">Pricing</a><a href="activate.html">My account</a><a href="?intro=1">Replay intro</a></nav></div></footer>
+<footer><div class="w"><span>© 2026 TapNext. All rights reserved.</span><nav><a href="story.html">Our story</a><a href="subscribe.html">Pricing</a><a href="activate.html">My account</a></nav></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="assets/js/home.js" defer></script>
 </body>
 </html>
