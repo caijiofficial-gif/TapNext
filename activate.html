@@ -11,15 +11,6 @@
 <link rel="stylesheet" href="editor.css">
 <link rel="stylesheet" href="subscribe.css">
 <link rel="stylesheet" href="assets/css/app.css">
-<style>
-.cats[hidden],#pick[hidden]{display:none}
-#plans li{gap:10px;padding:22px}#plans li.locked{border-style:dashed;opacity:.75}#plans li .primary-btn,#plans li .ghost-btn{margin-top:auto}#plans .btn-sm{justify-content:center}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cats .term[aria-checked=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.pn{font:800 22px 'Bricolage Grotesque',sans-serif}
-.plan-status li a{margin-top:10px}
-@media(max-width:560px){.cats{grid-template-columns:1fr}}
-</style>
 </head>
 <body>
 <nav class="navbar">
@@ -55,24 +46,21 @@
   </section>
 
   <div id="done" hidden>
-    <section class="form-section" id="acctBox" hidden>
+    <section class="form-section">
       <h2>Your account</h2>
       <p class="who" id="who"></p>
       <ul class="plan-status" id="plans"></ul>
-    </section>
-    <section class="form-section" id="linkBox">
-      <h2>Link your NFC card</h2>
-      <p class="hint">Paid for your card? Enter the code from your parcel. Your first card includes a free trial. After it ends, your profile is hidden until you subscribe.</p>
-      <p class="lbl" id="pick">1. Choose what to activate first</p>
-      <div class="cats" role="radiogroup" aria-label="Category">
-        <button type="button" class="term" role="radio" data-trial="personal"><span class="pn">Personal</span><span class="tm">Story, interests, socials</span><b id="t-personal">30 days free</b></button>
-        <button type="button" class="term" role="radio" data-trial="professional"><span class="pn">Professional</span><span class="tm">Experience, skills, portfolio</span><b id="t-professional">15 days free</b></button>
+      <div class="auth-stack" style="margin-top:18px">
+        <a class="primary-btn btn-link" id="goSub" href="subscribe.html">Subscribe</a>
+        <a class="ghost-btn btn-link full" id="goEdit" href="editor.html?type=personal">Build or edit my profile</a>
+        <a class="ghost-btn btn-link full" id="goView" href="profile.html?type=personal">View my profile</a>
       </div>
-      <p class="lbl" style="margin-top:20px">2. Enter your card code and a password</p>
+    </section>
+    <section class="form-section">
+      <h2>Link your NFC card</h2>
+      <p class="hint">Got a TapNext card? Enter the code from your parcel. Linking is free.</p>
       <div class="form-group" style="margin-top:14px"><label for="code">Card code</label><input id="code" autocomplete="off" autocapitalize="characters" placeholder="TN-XXXX-XXXX"></div>
-      <div class="form-group"><label for="cardpw">Create a password</label><input id="cardpw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
-      <button type="button" class="ghost-btn full" id="activate">Link card and start free trial</button>
-      <button type="button" class="primary-btn" id="toLogin" style="margin-top:12px">Log in</button>
+      <button type="button" class="ghost-btn full" id="activate">Link card</button>
       <p class="msg" id="msg2" role="status"></p>
     </section>
     <button type="button" class="clear-btn" id="signout">Sign out</button>
