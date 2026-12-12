@@ -14,7 +14,7 @@
 <main class="editor-container">
 <div class="editor-heading"><h1>Log in</h1><p>Log in to edit your profile.</p></div>
 <form class="form-section" id="f" novalidate>
-  <div class="form-group"><label for="code">Card code</label><input id="code" autocomplete="username" autocapitalize="characters" placeholder="TN-XXXX-XXXX"></div>
+  <div class="form-group"><label for="code">Card code or Gmail</label><input id="code" autocomplete="off" autocapitalize="characters" placeholder="TN-XXXX-XXXX"></div>
   <div class="form-group"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
   <button type="submit" class="primary-btn" id="go">Log in</button>
   <p class="msg" id="msg" role="status"></p>
@@ -37,10 +37,11 @@ else {
     const code = $("#code").value.trim(), password = $("#pw").value;
     if (!code || !password) return say("Enter your card code and password.");
     $("#go").disabled = true;
-    const { data: email, error } = await sb.rpc("card_login_email", { p_code: code, p_password: password });
-    const bad = error || !email || (await sb.auth.signInWithPassword({ email, password })).error;
+    const { data: email, error } = code.includes("@") ? { data: code } : await sb.rpc("card_login_email", { p_code: code, p_password: password });
+    const auth = !error && email ? await sb.auth.signInWithPassword({ email, password }) : null;
+    const bad = !auth || auth.error;
     $("#go").disabled = false;
-    if (bad) return say(!error && !email ? "Wrong card code or password." : "Can't log in right now. Try again.");
+    if (bad) return say((!error && !email) || /invalid login/i.test(auth?.error?.message) ? "Wrong card code, Gmail or password." : "Can't log in right now. Try again.");
     location.replace(NEXT);
   };
   $("#google").onclick = async () => {
