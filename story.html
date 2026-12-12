@@ -2,69 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
 <title>Our Story | TapNext</title>
+<meta name="claude:search" content="Our Story page for TapNext, an NFC card with a digital profile. Founding story placeholder, how the card was developed as a timeline, the people behind it, and what the team wants to achieve. Black and silver editorial design.">
 <meta name="description" content="How TapNext began, how the card was built, who is behind it, and what we want to achieve.">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="story.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/story.css">
 </head>
 <body>
-<nav class="navbar">
-  <a href="index.html" class="logo">Tap<span>Next.</span></a>
-  <div class="nav-actions"><a href="index.html#pricing" class="nav-link">Pricing</a><a href="activate.html" class="nav-cta">Get started</a></div>
-</nav>
-
-<main class="story">
-  <header class="story-hero">
-    <p class="eyebrow">Our story</p>
-    <h1>One tap. Your whole story.</h1>
+<header class="nav"><div class="w"><a href="index.html" class="logo">Tap<span>Next.</span></a>
+<button class="burger" id="bg" aria-label="Menu" aria-expanded="false">☰</button>
+<nav class="links" id="lk"><a href="index.html#how">How it works</a><a href="index.html#card">The card</a><a href="index.html#pricing">Pricing</a><a href="story.html" aria-current="page" style="color:#fff">Our story</a><a class="btn" href="activate.html">Get started</a></nav></div></header>
+<main class="w">
+  <header class="sh">
+    <p class="mono">Our story</p>
+    <h1>One tap.<br>Your whole <span class="o">story.</span></h1>
     <p class="lead">TapNext is an NFC card with a digital profile behind it. Tap it on a phone, and people see who you are, what you do and how to reach you. No app, no printing a new card every time something changes.</p>
   </header>
 
-  <section class="story-block">
-    <h2>How TapNext began</h2>
-    <!-- EDIT ME: replace the placeholder below with your real story: the problem you noticed, when you started, and why it mattered to you. -->
-    <div class="to-fill">
-      <b>Add your founding story here.</b>
-      <p>Tell visitors what you noticed, when you started building TapNext, and why you wanted to make it. A short, honest story of two or three paragraphs builds the most trust.</p>
-    </div>
-  </section>
+  <section class="sec rv"><div><p class="mono">01 — Beginnings</p><h2>How TapNext began</h2></div>
+    <!-- EDIT ME: replace the placeholder with your real story: the problem you noticed, when you started, and why it mattered to you. -->
+    <div class="fill"><b>Add your founding story here.</b><p>Tell visitors what you noticed, when you started building TapNext, and why you wanted to make it. A short, honest story of two or three paragraphs builds the most trust.</p></div></section>
 
-  <section class="story-block">
-    <h2>How the card was developed</h2>
-    <div class="story-cols">
-      <article><span class="n">1</span><h3>Start with a real card</h3><p>A durable NFC card that opens a profile with a single tap. Phones without NFC can scan the QR code on the back instead.</p></article>
-      <article><span class="n">2</span><h3>Make the profile yours</h3><p>Personal and Professional profiles each get a layout built for them: photos, videos, audio, projects, awards and links, all editable any time.</p></article>
-      <article><span class="n">3</span><h3>Keep it affordable</h3><p>Creating an account is free, and you only pay when you want your profile public. Payment works through GCash and MariBank.</p></article>
-    </div>
-  </section>
+  <section class="sec"><div><p class="mono">02 — The card</p><h2>How the card was developed</h2></div>
+    <ol class="tl">
+      <li class="rv" data-n="1"><h3>Start with a real card</h3><p>A durable NFC card that opens a profile with a single tap. Phones without NFC can scan the QR code on the back instead.</p></li>
+      <li class="rv" data-n="2"><h3>Make the profile yours</h3><p>Personal and Professional profiles each get a layout built for them: photos, videos, audio, projects, awards and links, all editable any time.</p></li>
+      <li class="rv" data-n="3"><h3>Keep it affordable</h3><p>Creating an account is free, and you only pay when you want your profile public. Payment works through GCash, Maya and QR Ph.</p></li>
+    </ol></section>
 
-  <section class="story-block">
-    <h2>The people behind it</h2>
-    <!-- EDIT ME: copy one <article class="founder"> block per person. Replace the initials, name, role and bio. -->
-    <div class="founders">
-      <article class="founder to-fill"><span class="avatar">AB</span><b>Founder name</b><small>Founder</small><p>Add a short bio: who you are, your background and why you care about this product.</p></article>
-      <article class="founder to-fill"><span class="avatar">CD</span><b>Co-founder name</b><small>Role</small><p>Add a short bio for each person on the team.</p></article>
-    </div>
-  </section>
+  <section class="sec"><div><p class="mono">03 — The team</p><h2>The people behind it</h2></div>
+    <!-- EDIT ME: copy one <article class="pc"> block per person. Replace the initials, name, role and bio. -->
+    <div class="pe">
+      <article class="pc rv"><span class="av2">AB</span><div><b>Founder name</b><small>Founder</small><p>Add a short bio: who you are, your background and why you care about this product.</p></div></article>
+      <article class="pc rv"><span class="av2">CD</span><div><b>Co-founder name</b><small>Role</small><p>Add a short bio for each person on the team.</p></div></article>
+    </div></section>
 
-  <section class="story-block">
-    <h2>What we want to achieve</h2>
-    <ul class="aims">
-      <li><b>Make it affordable.</b> A professional-looking digital card should not cost students a fortune.</li>
-      <li><b>Make it personal.</b> Your profile should show your talents, projects and achievements, not only a phone number.</li>
-      <li><b>Make it easy.</b> No app to install. Tap, scan or open a link, and it works on any phone.</li>
-      <li><b>Keep it current.</b> Update your profile any time without replacing your card.</li>
-    </ul>
-  </section>
+  <section style="padding:clamp(48px,7vw,90px) 0 0;border-top:1px solid var(--line)">
+    <p class="mono">04 — Our aims</p><h2 style="margin:14px 0 clamp(28px,5vw,56px)">What we want to achieve</h2>
+    <div class="mf">
+      <div class="rv"><h3>Make it affordable.</h3><p>A professional-looking digital card should not cost students a fortune.</p></div>
+      <div class="rv"><h3>Make it personal.</h3><p>Your profile should show your talents, projects and achievements, not only a phone number.</p></div>
+      <div class="rv"><h3>Make it easy.</h3><p>No app to install. Tap, scan or open a link, and it works on any phone.</p></div>
+      <div class="rv"><h3>Keep it current.</h3><p>Update your profile any time without replacing your card.</p></div>
+    </div></section>
 
-  <section class="story-cta">
-    <h2>Ready to tell your story?</h2>
-    <p>Create a free account and build your profile in a few minutes.</p>
-    <div class="story-actions"><a class="primary-btn btn-link" href="activate.html">Create your profile</a><a class="ghost-btn btn-link" href="index.html">Back to home</a></div>
-  </section>
+  <div class="cta2"><div><h2>Ready to tell your story?</h2><p>Create a free account and build your profile in a few minutes.</p></div>
+    <div class="cta"><a class="btn" href="activate.html">Create your profile</a><a class="btn o" href="index.html">Back to home</a></div></div>
 </main>
-
-<footer class="site-footer"><p class="footer-copy">© 2026 TapNext. All rights reserved.</p></footer>
+<footer style="margin-top:clamp(48px,8vw,90px)"><div class="w"><span>© 2026 TapNext. All rights reserved.</span><nav><a href="index.html">Home</a><a href="subscribe.html">Pricing</a><a href="activate.html">My account</a></nav></div></footer>
+<script src="assets/js/nav.js" defer></script>
 </body>
 </html>
