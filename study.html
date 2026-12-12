@@ -5,36 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Reviewer | TapNext</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="colors.css">
+<link rel="stylesheet" href="tapnext-ui.css">
 <style>
-body{background:#fff}
+body{background:#F3F6FB}
 .st{max-width:760px;margin:0 auto;padding:60px 5% 80px}
 .st h1{font-size:32px;letter-spacing:-.03em;margin-bottom:6px}.st .lead{color:var(--muted);font-size:14px;margin-bottom:22px;line-height:1.6}
-.box{background:#F6F6F7;border:1px solid rgba(17,17,19,.09);border-radius:22px;padding:22px;box-shadow:none;margin-bottom:16px}
+.box{background:#F3F6FB;border:1px solid #D9E0EC;border-radius:22px;padding:22px;box-shadow:none;margin-bottom:16px}
 #res .box{background:#fff}
-.drop{display:block;border:1.5px dashed #111113;border-radius:16px;padding:30px;text-align:center;cursor:pointer;font-size:14px;font-weight:600;background:rgba(255,255,255,.6)}
+.drop{display:block;border:1.5px dashed #0E1B33;border-radius:16px;padding:30px;text-align:center;cursor:pointer;font-size:14px;font-weight:600;background:#fff}
 .drop small{display:block;color:var(--muted);font-weight:400;margin-top:6px}
 .msg{font-size:13px;margin-top:12px;color:var(--muted)}.msg.err{color:#B3261E;font-weight:600}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{padding:10px 18px;border-radius:50px;border:1px solid var(--border);background:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--primary);color:#fff;border-color:var(--primary)}
-.topic{margin-bottom:18px}.topic h3{font-size:15px;margin-bottom:6px;color:#111113}.topic li{margin:0 0 5px 18px;font-size:14px;line-height:1.7}
+.topic{margin-bottom:18px}.topic h3{font-size:15px;margin-bottom:6px;color:#0E1B33}.topic li{margin:0 0 5px 18px;font-size:14px;line-height:1.7}
 .q{margin-bottom:20px}.q p{font-weight:700;font-size:14px;margin-bottom:8px}
-.ch{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:6px;border-radius:12px;border:1px solid var(--border);background:#F6F6F7;font:inherit;font-size:13px;cursor:pointer}
-.ch.ok{background:#E6F4EA;border-color:#2E9E57}.ch.no{background:#FCE8E6;border-color:#B3261E}
+.ch{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:6px;border-radius:12px;border:1px solid var(--border);background:#F3F6FB;font:inherit;font-size:13px;cursor:pointer}
+.ch.ok{background:#E5EAFD;border-color:#2346E8}.ch.no{background:#FCE8E6;border-color:#B3261E}
 .why{font-size:12px;color:var(--muted);margin-top:4px}
-.fc{min-height:170px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:22px;background:#111113;color:#fff;font-size:18px;font-weight:600;cursor:pointer;line-height:1.5}
-.fc.back{background:#fff;color:#111113;border:1px solid #111113}
+.fc{min-height:170px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:22px;background:#0E1B33;color:#fff;font-size:18px;font-weight:600;cursor:pointer;line-height:1.5}
+.fc.back{background:#fff;color:#0E1B33;border:1px solid #0E1B33}
 .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--muted);gap:8px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a>
-<div class="nav-actions"><a href="editor.html?type=student" class="back-link">Back to profile</a></div></nav>
+<div class="nav-actions"><a href="editor.html?type=personal" class="back-link">Back to profile</a></div></nav>
 <main class="st">
   <h1>AI Reviewer</h1>
-  <p class="lead">Upload your lesson (PDF, PPTX or TXT) and get a reviewer, a short summary, a practice quiz and flashcards. For Student plans only.</p>
+  <p class="lead">Upload your lesson (PDF, PPTX or TXT) and get a reviewer, a short summary, a practice quiz and flashcards. For Personal plans only.</p>
   <div class="box" id="gate" hidden></div>
   <div class="box" id="up">
     <label class="drop" for="f">Tap to choose a file<small>PDF, PPTX or TXT. Scanned pages without text will not work.</small></label>
@@ -64,11 +64,11 @@ const msg = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg"
 (async () => {
   if (!window.sb) return;
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.replace("activate.html?plan=student&next=study.html"); return; }
-  const { data } = await sb.from("subscriptions").select("paid_until").eq("plan", "student").maybeSingle();
+  if (!session) { location.replace("activate.html?plan=personal&next=study.html"); return; }
+  const { data } = await sb.from("subscriptions").select("paid_until").eq("plan", "personal").maybeSingle();
   if (!data || new Date(data.paid_until) <= new Date()) {
     $("#gate").hidden = false; $("#up").hidden = true;
-    $("#gate").innerHTML = 'The AI Reviewer needs an active Student plan. <a class="inline-link" href="subscribe.html?plan=student">See plans</a>';
+    $("#gate").innerHTML = 'The AI Reviewer needs an active Personal plan. <a class="inline-link" href="subscribe.html?plan=personal">See plans</a>';
   }
 })();
 

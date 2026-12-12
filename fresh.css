@@ -1,0 +1,26 @@
+/* Fresh look for the homepage. Delete its <link> in index.html to go back. */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
+:root{--bg:#F3F6FB;--text:#0E1B33;--primary:#0E1B33;--primary-light:#22345A;--accent:#2346E8;--accent-soft:#E5EAFD;--pink:#9DB4FF;--pink-soft:#E5EAFD;--muted:#55627A;--border:#D9E0EC;--line:#D9E0EC}
+body{font-family:'Figtree',system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+.navbar{background:rgba(243,246,251,.9)}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.02}
+.primary-btn,.nav-cta{background:var(--accent);border-color:var(--accent)}
+.primary-btn:hover,.nav-cta:hover{background:#1935B8;border-color:#1935B8}
+.profile-grid{grid-template-columns:1fr 1fr}
+.profile-card{background:#fff;box-shadow:none;border:1px solid var(--border);border-radius:20px}
+.profile-card h3{font-size:34px}
+.groups{display:grid;gap:20px;margin-top:12px}
+.groups h4{font-size:15px;color:var(--accent);margin-bottom:6px}
+.groups ul,.work{list-style:none;padding:0;font-size:14px;line-height:1.8}
+.profile-card.pro{background:#0E1B33;border-color:#0E1B33;padding:44px}
+.profile-card.pro h3{color:#fff}
+.profile-card.pro p{flex:none;margin-bottom:20px}
+.work li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.14)}
+.work b{color:#9DB4FF}
+.start{text-align:center;margin:40px 0 70px;padding:64px 24px;border-radius:24px;background:var(--accent);color:#fff}
+.start h2{color:#fff;font-size:clamp(28px,4vw,42px)}
+.start p{margin:8px 0 26px;color:#E5EAFD}
+.start-btn{display:inline-block;padding:17px 44px;border-radius:50px;background:#fff;color:#0E1B33;font-weight:700}
+.start-btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:700px){.profile-grid{grid-template-columns:1fr}.profile-card.pro{padding:28px}}

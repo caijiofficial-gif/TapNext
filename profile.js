@@ -15,12 +15,20 @@ const I = {
   grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   game:"M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4zM8 11v4M6 13h4M16 12h.01M18 14h.01",
   fb:"M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V9a1 1 0 0 1 1-1z",
-  tt:"M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"
+  tt:"M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5",
+  yt:"M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9l5 3-5 3z",
+  dc:"M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4zM8 11v4M6 13h4M16 12h.01M18 14h.01",
+  li:"M4 4h4v4H4zM4 10h4v10H4zM10 10h4v2a4 4 0 0 1 6 3v5h-4v-5a2 2 0 0 0-4 0v5h-4z",
+  msg:"M4 5h16v11H9l-5 4z",
+  video:"M3 6h13v12H3zM16 10l5-3v10l-5-3z",
+  cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  file:"M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"
 };
+const LBL = {phone:"Call",mail:"Email",msg:"Message",ig:"Instagram",fb:"Facebook",tt:"TikTok",yt:"YouTube",dc:"Discord",li:"LinkedIn",web:"Website"};
 const svg = (n,c="") => `<svg class="${c}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 
 const DATA = {
-  student:{name:"Alex Rivera",sub:"BS Information Technology",loc:"Cavite, PH",phone:"+639171234567",email:"alex@example.com",
+  personal:{name:"Alex Rivera",sub:"BS Information Technology",loc:"Cavite, PH",phone:"+639171234567",email:"alex@example.com",
     slides:["Student and weekend musician. I like building small things that people actually use.","Currently learning mobile design and playing in a campus band.","Tap a link below to message me or follow my projects."],
     quick:[["phone","tel:+639171234567"],["mail","mailto:alex@example.com"],["ig","#"],["web","#"]],
     sections:[
@@ -29,23 +37,6 @@ const DATA = {
       ["music","Favorite music","list",[["Build My Life","Patrick Barrett"],["Golden Hour","JVKE"]]],
       ["grid","Gallery","gal",6],
       ["wallet","Payment accounts","copy",[["GCash","09171234567"],["GoTyme","014009757223"]]]]},
-  gamer:{name:"Kai Reyes",sub:"Valorant · Duelist",loc:"Quezon City, PH",phone:"+639171234567",email:"kai@example.com",
-    slides:["Duelist main climbing the PH ladder. Always down for a scrim.","Campus Cup champion, Immortal 2 this season.","Add me and let's queue up."],
-    quick:[["phone","tel:+639171234567"],["mail","mailto:kai@example.com"],["web","#"],["ig","#"]],
-    sections:[
-      ["game","Player card","kv",[["Gamer tag","NovaKai"],["Main game","Valorant"],["Platform","PC"],["Rank","Immortal 2"]]],
-      ["star","Favorite games","chips",["Valorant","Mobile Legends","Minecraft","Elden Ring"]],
-      ["trophy","Rankings and achievements","list",[["Campus Cup 2026 Champion","Team captain"],["Top 500 PH ladder","Season 4"]]],
-      ["grid","Screenshots","gal",6]]},
-  athlete:{name:"Mika Dela Cruz",sub:"Volleyball · Outside Hitter",loc:"Cavite, PH",phone:"+639171234567",email:"mika@example.com",
-    slides:["Outside hitter for the university varsity team.","Regional MVP, training for nationals.","Coaches and sponsors, message me."],
-    quick:[["phone","tel:+639171234567"],["mail","mailto:mika@example.com"],["ig","#"],["web","#"]],
-    sections:[
-      ["ruler","Athlete info","kv",[["Sport","Volleyball"],["Team","Lady Falcons"],["Position","Outside hitter"],["Level","Varsity"]]],
-      ["star","Training focus","chips",["Vertical jump","Serve accuracy","Endurance"]],
-      ["trophy","Awards and records","list",[["Regional MVP","2026"],["Best server","Inter-school 2025"]]],
-      ["chart","Competition results","list",[["Regional finals","Champions"],["Nationals qualifier","2nd place"]]],
-      ["grid","Training photos","gal",6]]},
   professional:{name:"Maya Santos",sub:"Product Designer at Acme",loc:"Manila, PH",phone:"+639181234567",email:"maya@example.com",
     slides:["Product designer helping startups ship clear, usable apps.","6 years across fintech and e-commerce. Open to freelance projects.","Message me to talk about your next product."],
     quick:[["phone","tel:+639181234567"],["mail","mailto:maya@example.com"],["web","#"],["ig","#"]],
@@ -59,9 +50,9 @@ const DATA = {
 };
 
 const $ = id => document.getElementById(id);
-let type = new URLSearchParams(location.search).get("type") || sessionStorage.getItem("selectedProfile") || "student";
-if(type==="personal") type="student";
-if(!DATA[type]) type = "student";
+let type = new URLSearchParams(location.search).get("type") || sessionStorage.getItem("selectedProfile") || "personal";
+if(type==="student") type="personal";
+if(!DATA[type]) type = "personal";
 let slideIdx = 0, cur = null;
 
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)}
@@ -74,7 +65,7 @@ async function getData(){
     try{
       if(U){
         const {data} = await sb.from("profiles").select("type,data").eq("slug",U).eq("published",true).maybeSingle();
-        if(data){ type = data.type; return {d:data.data, sample:false}; }
+        if(data){ type = data.type==="student" ? "personal" : data.type; return {d:data.data, sample:false}; }
         return {d:{name:"Profile not found", sub:"This link isn't published or doesn't exist.", slides:[], quick:[], sections:[]}, sample:false};
       }
       const {data:{session}} = await sb.auth.getSession();
@@ -85,7 +76,7 @@ async function getData(){
     }catch{}
   }
   try{
-    const s = JSON.parse(localStorage.getItem("nfc_profile_"+type) || (type==="student" ? localStorage.getItem("nfc_profile_personal") : null));
+    const s = JSON.parse(localStorage.getItem("nfc_profile_"+type) || (type==="personal" ? localStorage.getItem("nfc_profile_student") : null));
     if(s && Array.isArray(s.sections)) return {d:s, sample:false};
   }catch{}
   return {d:DATA[type], sample:true};
@@ -94,12 +85,31 @@ async function load(){ cur = await getData(); render(); }
 function hasData(kind,d){
   if(kind==="spotify") return Array.isArray(d) && !!spot(d[0]);
   if(kind==="qr") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
+  if(kind==="audio") return Array.isArray(d) && d.some(x=>audOk(x[1]));
+  if(kind==="video"||kind==="cta") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
   if(kind==="gal") return Array.isArray(d) ? d.length>0 : d>0;
   if(kind==="kv") return Array.isArray(d) && d.some(x=>x[1]);
   return Array.isArray(d) && d.length>0;
 }
 
+// Contact buttons may only open safe link types (blocks javascript: links)
+const safeHref = h => { h=String(h||"").trim(); return /^(https?:\/\/|tel:\+?[\d\s\-().]+$|mailto:[^\s<>"]+$|#$)/i.test(h) ? h : "#"; };
 const okUrl = u => /^https?:\/\//i.test(String(u||""));
+const asUrl = u => { u=String(u||"").trim(); return okUrl(u) ? u : /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u) ? "https://"+u : ""; };
+const audOk = u => typeof SUPABASE_URL==="string" && String(u||"").startsWith(SUPABASE_URL+"/storage/v1/object/public/audio/");
+function ytId(u){
+  try{
+    const x=new URL(u), h=x.hostname.replace(/^www\.|^m\./,""); let id=null;
+    if(h==="youtu.be") id=x.pathname.slice(1).split("/")[0];
+    else if(h==="youtube.com"){ if(x.pathname==="/watch") id=x.searchParams.get("v"); else { const m=x.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/); id=m?m[1]:null; } }
+    return id && /^[\w-]{6,15}$/.test(id) ? id : null;
+  }catch{ return null; }
+}
+function openLb(src){
+  const o=document.createElement("div"); o.className="lb";
+  o.innerHTML=`<img src="${esc(src)}" alt=""><button type="button" aria-label="Close">×</button>`;
+  o.onclick=()=>o.remove(); document.body.appendChild(o);
+}
 const SPOT_RE = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,5}\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{10,30})/;
 function spot(u){ const m = SPOT_RE.exec(String(u||"").trim()); return m ? {t:m[1], id:m[2]} : null; }
 function qrImg(u){
@@ -124,14 +134,18 @@ async function showCommunity(d){
   }catch{}
 }
 function body(kind,d){
+  if(kind==="audio") return d.filter(x=>audOk(x[1])).map(([t,u])=>`<div class="aud"><b>${esc(t)}</b><audio controls preload="none" src="${esc(u)}"></audio></div>`).join("");
+  if(kind==="video") return d.filter(x=>okUrl(x[1])).slice(0,4).map(([t,u])=>{ const id=ytId(u);
+    return id ? `<div class="vid"><b>${esc(t)}</b><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(t)}"></iframe></div></div>`
+              : `<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><div><b>${esc(t)}</b><small>Watch video</small></div></a>`; }).join("");
   if(kind==="spotify"){ const m=spot(d[0]); return m ? `<div class="spot"><iframe src="https://open.spotify.com/embed/${m.t}/${m.id}" height="${/^(track|episode)$/.test(m.t)?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe></div>` : ""; }
   if(kind==="qr") return `<div class="qrs">${d.filter(x=>okUrl(x[1])).slice(0,3).map(([l,u])=>{const img=qrImg(u);return `<div class="qr">${img?`<img src="${img}" alt="QR code for ${esc(l)}">`:""}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></div>`}).join("")}</div>`;
   if(kind==="kv") return `<div class="kv">${d.filter(x=>x[1]).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
   if(kind==="chips") return `<div class="chips">${d.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
-  if(kind==="gal") return `<div class="gal">${Array.isArray(d) ? d.map(src=>`<img src="${esc(src)}" alt="">`).join("") : "<div></div>".repeat(d)}</div>`;
+  if(kind==="gal") return `<div class="gal">${Array.isArray(d) ? d.map(src=>`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`).join("") : "<div></div>".repeat(d)}</div>`;
   if(kind==="skills") return d.map(([l,v])=>`<div class="bar-skill"><span>${esc(l)}</span><i><em style="width:${Math.min(100,Math.max(0,+v||0))}%"></em></i></div>`).join("");
   if(kind==="copy") return d.map(([l,v])=>`<div class="row"><div><b>${esc(l)}</b><small>${esc(v)}</small></div><button class="copy" data-v="${esc(v)}">Copy</button></div>`).join("");
-  return d.map(([a,b])=>`<div class="row"><div><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:""}</div></div>`).join("");
+  return d.map(([a,b])=>{ const u=asUrl(b); return `<div class="row"><div><b>${esc(a)}</b>${b?(u?`<small><a class="inl" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(b).replace(/^https?:\/\//i,""))}</a></small>`:`<small>${esc(b)}</small>`):""}</div></div>`; }).join("");
 }
 
 function setPhoto(src){const p=$("photo");if(src){p.src=src;p.hidden=false}else{p.removeAttribute("src");p.hidden=true}}
@@ -146,18 +160,23 @@ function render(){
   document.querySelector(".switcher").hidden = !!U;
   $("editLink").hidden = !!U;
   document.title = (d.name||"Profile") + " | TapNext";
-  $("name").textContent = d.name; $("sub").textContent = d.sub||""; $("loc").textContent = d.loc||"";
+  const CATL={gamer:"Gamer",athlete:"Athlete",student:"Student"};
+  document.body.dataset.cat = type==="personal" ? (d.category||"") : "";
+  $("name").textContent = d.name; $("sub").textContent = [d.category && type==="personal" ? CATL[d.category] : "", d.sub||""].filter(Boolean).join(" · "); $("loc").textContent = d.loc||"";
   setPhoto(d.photo);
   const q = d.quick||[];
   $("quick").hidden = !q.length;
-  $("quick").innerHTML = q.map(([i,h])=>`<a href="${esc(h)}" aria-label="${esc(i)}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':""}>${svg(i)}</a>`).join("");
-  const secs = d.sections.filter(([ic,t,k,data])=>hasData(k,data));
-  $("acc").innerHTML = secs.map(([ic,title,kind,data],n)=>`
+  $("quick").innerHTML = q.map(([i,h0])=>{const h=safeHref(h0);return `<a href="${esc(h)}" aria-label="${esc(LBL[i]||i)}" title="${esc(LBL[i]||i)}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':""}>${svg(i)}</a>`}).join("");
+  const secs = d.sections.filter(s=>!s[4] && hasData(s[2],s[3]));
+  const feat = secs.find(s=>s[2]==="featured"), rest = secs.filter(s=>s[2]!=="featured" && s[2]!=="cta");
+  const ctaHTML = secs.filter(s=>s[2]==="cta").map(s=>s[3].filter(x=>okUrl(x[1])).map(([t,u],n)=>`<a class="cta-btn${s[0]==="file"?" alt":""}" href="${esc(u)}" target="_blank" rel="noopener">${svg(s[0])}<span>${esc(t)}</span></a>`).join("")).join("");
+  const featHTML = feat ? `<div class="featured">${feat[3].slice(0,3).map(([t,dt])=>`<div class="feat-i"><span class="ico">${svg("star")}</span><div><b>${esc(t)}</b>${dt?`<small>${esc(dt)}</small>`:""}</div></div>`).join("")}</div>` : "";
+  $("acc").innerHTML = featHTML + (ctaHTML ? `<div class="ctas">${ctaHTML}</div>` : "") + rest.map(([ic,title,kind,data],n)=>`
     <div class="item${n===0?" open":""}">
       <button class="head" aria-expanded="${n===0}"><span class="ico">${svg(ic)}</span>${esc(title)}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="body"><div><div class="inner">${body(kind,data)}</div></div></div>
     </div>`).join("");
-  $("toggleAll").hidden = !secs.length;
+  $("toggleAll").hidden = !rest.length;
   $("editBar").hidden = !!U; $("editBar").href = "editor.html?type=" + type;
   const empty = !secs.length && !(d.slides||[]).length && !q.length;
   $("emptyNote").hidden = !(!U && !cur.sample && empty);
@@ -184,6 +203,8 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".copy"); if(c){navigator.clipboard?.writeText(c.dataset.v).then(()=>toast("Copied "+c.dataset.v),()=>toast("Copy failed"))}
   const t=e.target.closest(".switcher button"); if(t){type=t.dataset.t;sessionStorage.setItem("selectedProfile",type);history.replaceState(null,"","?type="+type);load()}
 });
+document.addEventListener("click",e=>{ const im=e.target.closest(".gal img"); if(im) openLb(im.currentSrc||im.src); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll(".lb").forEach(o=>o.remove()); });
 $("next").onclick = ()=>{const n=((cur&&cur.d.slides)||[]).length;if(n){slideIdx=(slideIdx+1)%n;showSlide()}};
 $("toggleAll").onclick = ()=>{
   const all=[...document.querySelectorAll(".item")], open=!all.every(i=>i.classList.contains("open"));

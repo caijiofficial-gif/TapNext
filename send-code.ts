@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
 
   const user = Deno.env.get("GMAIL_USER")!;
   const site = (Deno.env.get("SITE_URL") || "").replace(/\/$/, "");
-  const planName = plan === "professional" ? "Professional" : "Student";
+  const planName = plan === "professional" ? "Professional" : "Personal";
   const link = site ? `${site}/activate.html?plan=${plan}` : "";
 
   const text =

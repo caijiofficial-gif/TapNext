@@ -8,18 +8,20 @@ const QR_URL = "https://tapnext-sigma.vercel.app/";
 // Profile type selection: opens the editor for that type so people can customize everything
 document.querySelectorAll(".select-btn").forEach(button => {
   button.addEventListener("click", () => {
-    sessionStorage.setItem("selectedProfile", button.dataset.type);
-    window.location.href = "activate.html?plan=" + encodeURIComponent(button.dataset.type);
+    const t = button.dataset.type === "student" ? "personal" : button.dataset.type;
+    sessionStorage.setItem("selectedProfile", t);
+    window.location.href = "activate.html?plan=" + encodeURIComponent(t);
   });
 });
 
 // Live preview in the hero
 const previews = {
-  student:      {init:"A", name:"Alex Rivera", role:"BSIT · 3rd year", tags:["Guitar","Photography","Coffee"], btn:"Save contact", cover:"linear-gradient(135deg,#0E0E10,#F2A9BD)"},
+  personal:     {init:"A", name:"Alex Rivera", role:"BSIT · 3rd year", tags:["Guitar","Photography","Coffee"], btn:"Save contact", cover:"linear-gradient(135deg,#0E0E10,#F2A9BD)"},
   professional: {init:"M", name:"Maya Santos", role:"Product Designer · Manila", tags:["UX","Branding","Figma"], btn:"Connect on LinkedIn", cover:"linear-gradient(135deg,#0E0E10,#4A4A55)"}
 };
 const $ = id => document.getElementById(id);
 function showPreview(type){
+  if(type==="student") type="personal";   // index.html may still say student
   const p = previews[type]; if(!p) return;
   $("pv-avatar").textContent = p.init;
   $("pv-name").textContent = p.name;
@@ -27,12 +29,12 @@ function showPreview(type){
   $("pv-btn").textContent = p.btn;
   $("pv-cover").style.background = p.cover;
   $("pv-tags").innerHTML = p.tags.map(t => `<span>${t}</span>`).join("");
-  document.querySelectorAll(".profile-card").forEach(c => c.classList.toggle("active", c.dataset.preview === type));
+  document.querySelectorAll(".profile-card").forEach(c => c.classList.toggle("active", (c.dataset.preview === "student" ? "personal" : c.dataset.preview) === type));
 }
 document.querySelectorAll(".profile-card").forEach(card => {
   ["mouseenter","focusin","click"].forEach(ev => card.addEventListener(ev, () => showPreview(card.dataset.preview)));
 });
-showPreview("student");
+showPreview("personal");
 
 // Card color picker: changes the card color, floats gently, and auto-cycles until the visitor picks one
 (function(){

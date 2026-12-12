@@ -2,8 +2,9 @@ const $ = s => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
 // only simple relative pages, so this can't redirect to another site
 const NEXT = /^[\w.\-?=&%]+$/.test(qs.get("next") || "") ? qs.get("next") : "";
-const PLANS = { student: "Student", professional: "Professional" };
-const P = PLANS[qs.get("plan")] ? qs.get("plan") : "";
+const PLANS = { personal: "Personal", professional: "Professional" };
+const planQ = qs.get("plan") === "student" ? "personal" : qs.get("plan");   // old links still work
+const P = PLANS[planQ] ? planQ : "";
 const back = location.origin + location.pathname + location.search;
 const say = (id, t, err) => { const m = $(id); m.textContent = t; m.className = "msg" + (err ? " err" : ""); };
 const fmt = d => new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -35,7 +36,7 @@ async function render(session) {
     const on = byPlan[p] && byPlan[p] > now;
     return `<li><span>${PLANS[p]}</span><span class="${on ? "on" : "off"}">${on ? "Active until " + fmt(byPlan[p]) : "Not subscribed"}</span></li>`;
   }).join("");
-  const first = P || (byPlan.professional && !byPlan.student ? "professional" : "student");
+  const first = P || (byPlan.professional && !byPlan.personal ? "professional" : "personal");
   $("#goEdit").href = "editor.html?type=" + first; $("#goView").href = "profile.html?type=" + first;
   $("#goSub").href = "subscribe.html?plan=" + first;
   $("#goSub").textContent = Object.values(byPlan).some(d => d > now) ? "Renew or add a plan" : "Subscribe";
@@ -55,6 +56,15 @@ if (!window.sb) {
     return { email, password };
   };
   const netErr = m => /fetch|network/i.test(m || "");
+  $("#google").onclick = async () => {
+    $("#google").disabled = true; say("#msg1", "Opening Google…");
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
+    if (error) {
+      $("#google").disabled = false;
+      say("#msg1", netErr(error.message) ? "Can't reach the server. Check your internet and try again."
+        : /provider|not enabled|unsupported/i.test(error.message) ? "Google sign-in isn't turned on yet. Use your email for now." : error.message, true);
+    }
+  };
   $("#signinpw").onclick = async () => {
     const c = creds(); if (!c) return;
     say("#msg1", "Signing in…");

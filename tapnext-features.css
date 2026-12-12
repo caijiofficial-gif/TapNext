@@ -1,0 +1,11 @@
+/* Booking / resume buttons, category looks, professional polish. Load after profile.css */
+.ctas{display:grid;gap:10px;margin:0 0 14px}
+.cta-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:700;font-size:14px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.25);transition:transform .2s,filter .2s}
+.cta-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cta-btn.alt{background:var(--p2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.cta-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.pf[data-cat=gamer]:not([data-theme]){--p:#07110D;--p2:#0E1D16;--p3:#16301F;--line:rgba(140,255,200,.14);--ink:#ECFFF5;--dim:#86B59C;--ac:#5CF2A0;--ac2:#14A35B;--on:#07110D;--glow:#0F4A2B;--bar:rgba(14,29,22,.9)}
+.pf[data-cat=athlete]:not([data-theme]){--p:#140C07;--p2:#22140B;--p3:#3A200F;--line:rgba(255,200,150,.14);--ink:#FFF4EA;--dim:#C9A187;--ac:#FF9A4D;--ac2:#D2561A;--on:#140C07;--glow:#5A2A0C;--bar:rgba(34,20,11,.9)}
+.pf[data-type=professional] .hero-text h1{font-weight:700;letter-spacing:-.02em}
+.pf[data-type=professional] .item{border-radius:12px}
+.pf[data-type=professional] .sub{letter-spacing:.02em}

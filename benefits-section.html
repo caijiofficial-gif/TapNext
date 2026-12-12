@@ -1,0 +1,49 @@
+<!-- TapNext: REPLACES the "Choose your profile type" section in index.html.
+     1) In index.html, delete the whole "Choose your profile type" section (the heading, the Student and Professional cards).
+     2) Paste this block in the same spot. Self-contained, no JS, classes prefixed tn-.
+     Note: app.js .select-btn code simply finds nothing after the cards are gone; that is fine. -->
+<style>
+.tn-band{width:84%;max-width:1120px;margin:40px auto 70px;padding:88px clamp(20px,5vw,64px);border-radius:28px;background:#0E1B33;text-align:center}
+.tn-band h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:1.03;font-size:clamp(32px,5vw,56px);color:#fff;margin:0 auto 14px;max-width:760px}
+.tn-band .tn-sub{margin:0 auto;max-width:560px;font-size:17px;line-height:1.6;color:#8FA3CC}
+.tn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:52px 0 56px;text-align:left}
+.tn-grid article{padding:26px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(157,180,255,.18)}
+.tn-ic{display:grid;place-items:center;width:42px;height:42px;margin-bottom:18px;border-radius:12px;background:#22345A;color:#9DB4FF}
+.tn-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tn-grid h3{margin:0 0 8px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:20px;letter-spacing:-.025em;color:#fff}
+.tn-grid p{margin:0;font-size:14px;line-height:1.7;color:#B7C3DD}
+.tn-end h3{margin:0 0 8px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:clamp(24px,3.4vw,34px);letter-spacing:-.04em;color:#fff}
+.tn-end p{margin:0 0 28px;color:#8FA3CC;font-size:16px}
+.tn-btn{display:inline-block;padding:18px 42px;border-radius:16px;background:#2346E8;color:#fff;font-weight:700;font-size:16px;text-decoration:none;transition:background .2s}
+.tn-btn:hover{background:#3A5BF0}
+.tn-btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.tn-fine{margin-top:18px!important;font-size:13px!important;color:#7F93BA!important}
+@media(max-width:860px){.tn-band{width:92%;padding:56px 20px}.tn-grid{grid-template-columns:1fr;margin:36px 0 40px}}
+</style>
+
+<section class="tn-band" id="pricing" aria-labelledby="tnBenTitle">
+  <h2 id="tnBenTitle">One card. Always up to date.</h2>
+  <p class="tn-sub">Your details live on a profile page, so the card never goes out of date and nobody needs an app.</p>
+
+  <div class="tn-grid">
+    <article><span class="tn-ic"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 7-7M5 16a11 11 0 0 1 11-11M5 20A15 15 0 0 1 20 5"/></svg></span>
+      <h3>Tap or scan, on any phone</h3><p>Tap the card on an NFC phone, or scan the QR on the back. Visitors need no app and no account.</p></article>
+    <article><span class="tn-ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
+      <h3>Edit any time</h3><p>Changed your number, course or job? Update your profile and the same card shows it. No reprinting.</p></article>
+    <article><span class="tn-ic"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM8 7V5h8v2M3 13h18"/></svg></span>
+      <h3>Affordable, first month free</h3><p>Linking your first card gives you a free month of Personal. Pay with GCash or MariBank.</p></article>
+    <article><span class="tn-ic"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span>
+      <h3>More than a phone number</h3><p>Add photos, videos, audio, Spotify, projects, awards, links and payment accounts.</p></article>
+    <article><span class="tn-ic"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg></span>
+      <h3>Built for students</h3><p>Join your course community and turn lessons into quizzes and flashcards with the AI Reviewer.</p></article>
+    <article><span class="tn-ic"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6M19 4v4M17 6h4"/></svg></span>
+      <h3>Save contact in one tap</h3><p>Visitors add your name, number and email to their phone straight from your profile.</p></article>
+  </div>
+
+  <div class="tn-end">
+    <h3>Ready to get started?</h3>
+    <p>Create a free account and build your profile in minutes.</p>
+    <a class="tn-btn" href="activate.html">Get started</a>
+    <p class="tn-fine">Personal from ₱19/month · Professional from ₱29/month</p>
+  </div>
+</section>

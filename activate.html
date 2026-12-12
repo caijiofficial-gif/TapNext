@@ -11,7 +11,7 @@
 <body>
 <nav class="navbar">
   <a href="index.html" class="logo">Tap<span>Next.</span></a>
-  <a href="index.html" class="back-link">Back to home</a>
+  <div class="nav-actions"><a href="story.html" class="back-link">Our story</a><a href="index.html" class="back-link">Back to home</a></div>
 </nav>
 <main class="editor-container">
   <div class="editor-heading">
@@ -20,6 +20,13 @@
   </div>
 
   <section class="form-section" id="signin" hidden>
+    <div class="auth-stack">
+      <button type="button" class="google-btn" id="google">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="or-line">or use your email</div>
+    </div>
     <div class="auth-tabs" role="tablist" aria-label="Account">
       <button type="button" role="tab" id="tabCreate" aria-selected="true">Create account</button>
       <button type="button" role="tab" id="tabSignin" aria-selected="false">Sign in</button>
@@ -41,8 +48,8 @@
       <ul class="plan-status" id="plans"></ul>
       <div class="auth-stack" style="margin-top:18px">
         <a class="primary-btn btn-link" id="goSub" href="subscribe.html">Subscribe</a>
-        <a class="ghost-btn btn-link full" id="goEdit" href="editor.html?type=student">Build or edit my profile</a>
-        <a class="ghost-btn btn-link full" id="goView" href="profile.html?type=student">View my profile</a>
+        <a class="ghost-btn btn-link full" id="goEdit" href="editor.html?type=personal">Build or edit my profile</a>
+        <a class="ghost-btn btn-link full" id="goView" href="profile.html?type=personal">View my profile</a>
       </div>
     </section>
     <section class="form-section">

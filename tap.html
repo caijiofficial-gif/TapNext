@@ -4,42 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Opening profile | TapNext</title>
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#F3F6FB;color:#0E1B33;font-family:Figtree,system-ui,sans-serif;text-align:center}
+main{max-width:380px;display:grid;gap:14px;justify-items:center}
+h1{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;letter-spacing:-.035em}p{color:#55627A;line-height:1.6}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:14px;background:#2346E8;color:#fff;font-weight:700;text-decoration:none}
+.sp{width:34px;height:34px;border:4px solid #D9E0EC;border-top-color:#2346E8;border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
-<main class="editor-container">
-  <div class="form-section" style="text-align:center">
-    <h2 id="t">Opening profile…</h2>
-    <p id="s">One moment.</p>
-    <div class="auth-stack" id="acts" hidden style="margin-top:20px">
-      <a class="primary-btn btn-link" href="index.html">Go to TapNext</a>
-      <a class="ghost-btn btn-link full" href="activate.html">Card owner? Manage your card</a>
-    </div>
-  </div>
-</main>
+<main id="m"><div class="sp"></div><h1>Opening profile</h1></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-(async () => {
-  const c = new URLSearchParams(location.search).get("c");
-  const show = (t, s) => { document.getElementById("t").textContent = t; document.getElementById("s").textContent = s; document.getElementById("acts").hidden = false; };
-  if (!c || !window.sb) { location.replace("index.html"); return; }
-  const go = slug => location.replace("profile.html?u=" + encodeURIComponent(slug));
-
-  const r = await sb.rpc("card_status", { p_public_id: c });
-  if (r.error) {
-    // card_status not installed yet: fall back to the simple lookup
-    const f = await sb.rpc("resolve_card", { p_public_id: c });
-    if (f.data) return go(f.data);
-    if (f.error) return show("Could not open this card", "Check your internet connection and tap again.");
-    return location.replace("activate.html?c=" + encodeURIComponent(c));
-  }
-  const st = r.data || "unknown";
-  if (st.startsWith("ok:")) return go(st.slice(3));
-  if (st === "unclaimed") return location.replace("activate.html?c=" + encodeURIComponent(c));
-  if (st === "empty") return show("This card isn't set up yet", "Its owner hasn't published a profile.");
-  if (st === "inactive") return show("This profile is currently inactive", "The owner's monthly plan needs to be renewed.");
-  show("Card not found", "Check the card and try again.");
+const M={
+  unknown:["Card not found","This card isn't registered. Check the link or contact the card owner.",0],
+  unclaimed:["This card isn't linked yet","If this is your card, create a free account and enter the code from your parcel.",["activate.html","Link my card"]],
+  empty:["No profile yet","The owner hasn't published a profile for this card.",0],
+  inactive:["Profile unavailable","This profile isn't active right now. The owner needs to renew their plan.",0],
+  error:["Can't open the profile","Check your internet connection and tap the card again.",0]
+};
+function show(k){const [t,p,a]=M[k];document.getElementById("m").innerHTML=`<h1>${t}</h1><p>${p}</p>${a?`<a class="btn" href="${a[0]}">${a[1]}</a>`:""}<a href="index.html" style="color:#2346E8;font-weight:600">Go to TapNext</a>`;document.title=t+" | TapNext"}
+(async()=>{
+  const id=new URLSearchParams(location.search).get("c")||"";
+  if(!/^[\w-]{4,40}$/.test(id)||!window.sb) return show(id?"error":"unknown");
+  const {data,error}=await sb.rpc("card_status",{p_public_id:id});
+  if(error) return show("error");
+  if(typeof data==="string"&&data.startsWith("ok:")) return location.replace("profile.html?u="+encodeURIComponent(data.slice(3)));
+  show(M[data]?data:"unknown");
 })();
 </script>
 </body>
