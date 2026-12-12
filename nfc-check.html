@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>Will your phone tap a TapNext card? | TapNext</title>
+<meta name="description" content="Type your phone model and see if it can read an NFC card. No NFC? The QR code on the back still works.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/home.css">
+<style>
+.chk{padding:clamp(48px,8vw,100px) 0 clamp(40px,6vw,80px);max-width:760px}
+.chk h1{font-size:clamp(40px,8vw,96px);font-weight:800;margin:0 0 18px;letter-spacing:-.055em;text-wrap:balance}
+.chk .lead{color:var(--mut);font-size:clamp(16px,1.8vw,19px);max-width:520px}
+.sb{display:flex;align-items:center;gap:12px;margin-top:32px;padding:0 20px;min-height:60px;border:1px solid var(--line);border-radius:50px;background:#111114;transition:border-color .2s,box-shadow .2s}
+.sb:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px rgba(205,207,214,.14)}
+.sb svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round}
+.sb input{flex:1;min-width:0;height:58px;background:none;border:0;outline:0;color:var(--ink);font:500 17px Figtree,system-ui,sans-serif}
+.sb input::placeholder{color:#5F5F69}
+.eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.eg button{min-height:44px;padding:0 18px;border-radius:50px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Figtree,system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.eg button:hover{border-color:#fff;background:rgba(255,255,255,.05)}
+.res{margin-top:28px;padding:clamp(22px,4vw,34px);border:1px solid var(--line);border-left-width:4px;border-radius:22px;background:#111114}
+.res[hidden]{display:none}
+.res h2{font-size:clamp(24px,3.4vw,34px);line-height:1.05;letter-spacing:-.04em;margin:0 0 10px}
+.res p{color:var(--mut);max-width:560px}
+.res.yes{border-left-color:#7EE2A8}.res.yes h2{color:#7EE2A8}
+.res.maybe{border-left-color:#F5C26B}.res.maybe h2{color:#F5C26B}
+.res.no{border-left-color:#FF8A80}.res.no h2{color:#FF8A80}
+.res .qrn{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+.help{margin-top:clamp(40px,6vw,64px)}
+.help h2{font-size:22px;letter-spacing:-.03em;margin-bottom:12px;line-height:1.1}
+.help ol{padding-left:22px;display:grid;gap:8px;color:var(--mut);max-width:560px}
+.help li b{color:var(--ink)}
+.fine{margin-top:32px;font-size:13px;color:var(--mut);max-width:600px}
+.fine a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<header class="nav"><div class="w"><a href="index.html" class="logo">Tap<span>Next.</span></a>
+<button class="burger" id="bg" aria-label="Menu" aria-expanded="false">☰</button>
+<nav class="links" id="lk"><a href="index.html#how">How it works</a><a href="index.html#card">The card</a><a href="index.html#pricing">Pricing</a><a href="story.html">Our story</a><a class="btn" href="activate.html">Get started</a></nav></div></header>
+
+<main class="w">
+  <section class="chk">
+    <h1>Will your phone tap a TapNext card?</h1>
+    <p class="lead">Type your phone model. We'll tell you if it can read NFC cards.</p>
+
+    <label class="sb" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="e.g. iPhone 13, Galaxy A55, Redmi Note 13" aria-describedby="out">
+    </label>
+    <div class="eg" id="eg"></div>
+
+    <div class="res" id="out" role="status" aria-live="polite" hidden></div>
+
+    <div class="help">
+      <h2>Not sure of your model?</h2>
+      <ol>
+        <li><b>iPhone:</b> Settings → General → About → Model Name.</li>
+        <li><b>Android:</b> Settings → About phone → Model name. You can also search "NFC" in Settings. If you see it, your phone has NFC.</li>
+      </ol>
+    </div>
+    <p class="fine">Visitors can always scan the QR code on the back of the card with their camera, so no phone is left out. This list is a guide. The same model name can come with or without NFC depending on country and version, so check Settings if the result says "check".</p>
+  </section>
+</main>
+<footer><div class="w"><span>© 2026 TapNext. All rights reserved.</span><nav><a href="index.html">Home</a><a href="story.html">Our story</a><a href="subscribe.html">Pricing</a><a href="activate.html">My account</a></nav></div></footer>
+
+<script src="assets/js/nav.js" defer></script>
+<script>
+const $ = s => document.querySelector(s);
+const QR = "Even without NFC, scan the QR code on the back of the card with your camera. It opens the same profile.";
+const Y = (t, d) => ({ s: "yes", t, d }), M = (t, d) => ({ s: "maybe", t, d }), N = (t, d) => ({ s: "no", t, d });
+
+function check(raw) {
+  const q = raw.toLowerCase().replace(/[^a-z0-9 +]/g, " ").replace(/\s+/g, " ").trim();
+  if (q.length < 3) return null;
+
+  if (/iphone|^ip \d/.test(q)) {
+    if (/\bse\b/.test(q)) {
+      if (/\b(2|3|2020|2022|2nd|3rd|second|third)\b/.test(q)) return Y("Yes, your iPhone can tap cards.", "iPhone SE (2nd and 3rd generation) read NFC cards in the background. Just unlock your phone and tap.");
+      if (/\b(1|1st|2016|first)\b/.test(q)) return N("No, this iPhone can't read NFC cards.", "The first iPhone SE has no NFC tag reader.");
+      return M("Check which iPhone SE you have.", "The 2nd generation (2020) and 3rd generation (2022) work. The 2016 original does not.");
+    }
+    const m = q.match(/iphone (\d{1,2})/), x = /iphone (xs|xr|x)\b/.exec(q);
+    if (/iphone xs|iphone xr/.test(q)) return Y("Yes, your iPhone can tap cards.", "iPhone XS and XR read NFC cards in the background. Unlock your phone and tap.");
+    if (x && x[1] === "x") return M("Works with one extra step.", "On iPhone X, add \"NFC Tag Reader\" to Control Center (Settings → Control Center), then open it before tapping.");
+    if (m) {
+      const n = +m[1];
+      if (n >= 11 && n <= 30) return Y("Yes, your iPhone can tap cards.", "iPhone " + n + " reads NFC cards in the background. Unlock your phone and hold it near the card.");
+      if (n === 7 || n === 8) return M("Works with one extra step.", "On iPhone " + n + ", add \"NFC Tag Reader\" to Control Center (Settings → Control Center), then open it before tapping.");
+      if (n <= 6) return N("No, this iPhone can't read NFC cards.", "iPhone " + n + " and older can't read NFC tags.");
+    }
+    return M("We couldn't tell which iPhone.", "Try the full name, like \"iPhone 13\" or \"iPhone SE 2022\".");
+  }
+
+  if (/pixel/.test(q)) return Y("Yes, your phone can tap cards.", "Google Pixel phones include NFC. Make sure NFC is turned on in Settings.");
+  if (/galaxy (s|z|note|fold|flip)|\bsamsung (s|z)\d|\bs\d{2}\b|z (flip|fold)/.test(q)) return Y("Very likely yes.", "Samsung Galaxy S, Note, Z Flip and Z Fold phones include NFC. Turn it on in Settings → Connections → NFC.");
+  if (/galaxy a(3|5|7)\d\b|\ba(3|5|7)\d\b/.test(q)) return Y("Likely yes.", "Galaxy A3x, A5x and A7x models usually have NFC. Confirm in Settings by searching \"NFC\".");
+
+  if (/galaxy|samsung|redmi|xiaomi|poco|realme|oppo|vivo|infinix|tecno|itel|huawei|honor|oneplus|motorola|moto|nokia|android/.test(q))
+    return M("Check your phone's settings.", "Some versions of this model have NFC and some don't, especially budget phones. Open Settings and search \"NFC\". If it appears, your phone can tap cards.");
+
+  return M("We don't have that model.", "Check Settings and search \"NFC\". If you see it, your phone can tap cards.");
+}
+
+const out = $("#out"), inp = $("#q");
+function show() {
+  const r = check(inp.value);
+  if (!r) { out.hidden = true; return; }
+  out.hidden = false; out.className = "res " + r.s;
+  out.innerHTML = "<h2></h2><p></p>";
+  out.querySelector("h2").textContent = r.t;
+  out.querySelector("p").textContent = r.d;
+  if (r.s !== "yes") { const p = document.createElement("p"); p.className = "qrn"; p.textContent = QR; out.appendChild(p); }
+}
+inp.addEventListener("input", show);
+["iPhone 15", "iPhone 11", "iPhone 8", "iPhone 6s", "Galaxy A55", "Pixel 8", "Redmi Note 13", "Vivo Y27"].forEach(n => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+  b.onclick = () => { inp.value = n; show(); inp.focus(); };
+  $("#eg").appendChild(b);
+});
+</script>
+</body>
+</html>

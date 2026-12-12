@@ -19,6 +19,13 @@ function setMode(create) {
   say("#msg1", "");
 }
 $("#tabCreate").onclick = () => setMode(true);
+
+let trial = P || "personal";
+const trialTabs = document.querySelectorAll("[data-trial]");
+trialTabs.forEach(b => {
+  b.setAttribute("aria-selected", b.dataset.trial === trial);
+  b.onclick = () => { trial = b.dataset.trial; trialTabs.forEach(x => x.setAttribute("aria-selected", x === b)); };
+});
 $("#tabSignin").onclick = () => setMode(false);
 setMode(true);
 
@@ -27,17 +34,22 @@ async function render(session) {
   $("#done").hidden = !session;
   if (!session) return;
   if (NEXT) return location.replace(NEXT);
-  $("#title").textContent = "My account";
-  $("#intro").textContent = "Build your profile any time. Subscribe when you want it public.";
+  const [{ data: cards }, { data: subs }] = await Promise.all([
+    sb.from("cards").select("public_id").limit(1),
+    sb.from("subscriptions").select("plan,paid_until")
+  ]);
+  const hasCard = !!(cards && cards.length) || !!(subs && subs.length);
+  $("#acctBox").hidden = !hasCard;
+  $("#title").textContent = hasCard ? "My account" : "Link your card";
+  $("#intro").textContent = hasCard ? "Subscribe to keep your profile public." : "Enter the code from your parcel to start your free trial.";
+  if (!hasCard) return;
   $("#who").textContent = "Signed in as " + (session.user.email || "your account");
-  const { data: subs } = await sb.from("subscriptions").select("plan,paid_until");
   const now = new Date(), byPlan = Object.fromEntries((subs || []).map(s => [s.plan, new Date(s.paid_until)]));
   $("#plans").innerHTML = Object.keys(PLANS).map(p => {
     const on = byPlan[p] && byPlan[p] > now;
     return `<li><span>${PLANS[p]}</span><span class="${on ? "on" : "off"}">${on ? "Active until " + fmt(byPlan[p]) : "Not subscribed"}</span></li>`;
   }).join("");
   const first = P || (byPlan.professional && !byPlan.personal ? "professional" : "personal");
-  $("#goEdit").href = "editor.html?type=" + first; $("#goView").href = "profile.html?type=" + first;
   $("#goSub").href = "subscribe.html?plan=" + first;
   $("#goSub").textContent = Object.values(byPlan).some(d => d > now) ? "Renew or add a plan" : "Subscribe";
 }
@@ -93,10 +105,11 @@ if (!window.sb) {
     if (!code) return say("#msg2", "Enter your card code.", true);
     $("#activate").disabled = true; say("#msg2", "Linking…");
     try {
-      const { error } = await sb.rpc("activate_card", { p_code: code });
+      const { error } = await sb.rpc("activate_card", { p_code: code, p_plan: trial });
       if (error) throw error;
-      say("#msg2", "Card linked! Tapping it now opens your profile."); $("#code").value = "";
-    } catch (e) { say("#msg2", /invalid|already/i.test(e.message || "") ? "That code isn't valid or was already used." : "Something went wrong. Try again.", true); }
+      say("#msg2", "Card linked! Your free trial has started. Opening your profile editor…"); $("#code").value = "";
+      setTimeout(() => { location.href = "editor.html?type=" + trial; }, 1200);
+    } catch (e) { console.error(e); say("#msg2", /invalid|already/i.test(e.message || "") ? "That code isn't valid or was already used." : "TEMP DEBUG: " + (e.message || "Something went wrong. Try again."), true); }
     finally { $("#activate").disabled = false; }
   };
   $("#signout").onclick = async () => { await sb.auth.signOut(); location.reload(); };

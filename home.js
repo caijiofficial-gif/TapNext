@@ -16,3 +16,14 @@ const peso=n=>"₱"+n.toLocaleString("en-PH");
 pr(".seg",b=>{const i=+b.dataset.i,m=M[i];[["a",0],["b",1]].forEach(([k,j])=>{const p=T[j][i],base=[19,29][j];$("#p"+k).textContent=peso(p);$("#n"+k).textContent=m>1?`${peso(Math.round(p/m*10)/10)} a month · save ${peso(base*m-p)}`:"Pay as you go"})});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
 $$(".rv").forEach(el=>io.observe(el));
+
+// Signed in with a linked card (or any plan): the main buttons switch from "Activate your card" to "Subscribe now"
+(async()=>{
+  if(!window.sb) return;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session) return;
+    const [c,s]=await Promise.all([sb.from("cards").select("public_id").limit(1),sb.from("subscriptions").select("plan").limit(1)]);
+    if((c.data&&c.data.length)||(s.data&&s.data.length)) $$("[data-cta]").forEach(a=>{a.textContent="Subscribe now";a.href="subscribe.html"});
+  }catch(e){}
+})();

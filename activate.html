@@ -46,21 +46,23 @@
   </section>
 
   <div id="done" hidden>
-    <section class="form-section">
+    <section class="form-section" id="acctBox" hidden>
       <h2>Your account</h2>
       <p class="who" id="who"></p>
       <ul class="plan-status" id="plans"></ul>
       <div class="auth-stack" style="margin-top:18px">
         <a class="primary-btn btn-link" id="goSub" href="subscribe.html">Subscribe</a>
-        <a class="ghost-btn btn-link full" id="goEdit" href="editor.html?type=personal">Build or edit my profile</a>
-        <a class="ghost-btn btn-link full" id="goView" href="profile.html?type=personal">View my profile</a>
       </div>
     </section>
-    <section class="form-section">
+    <section class="form-section" id="linkBox">
       <h2>Link your NFC card</h2>
-      <p class="hint">Got a TapNext card? Enter the code from your parcel. Linking is free.</p>
+      <p class="hint">Paid for your card? Enter the code from your parcel. Your first card includes a free trial. After it ends, your profile is hidden until you subscribe.</p>
+      <div class="pay-tabs wide" role="tablist" aria-label="Free trial plan">
+        <button type="button" role="tab" aria-selected="true" data-trial="personal">Personal · 30 days free</button>
+        <button type="button" role="tab" aria-selected="false" data-trial="professional">Professional · 15 days free</button>
+      </div>
       <div class="form-group" style="margin-top:14px"><label for="code">Card code</label><input id="code" autocomplete="off" autocapitalize="characters" placeholder="TN-XXXX-XXXX"></div>
-      <button type="button" class="ghost-btn full" id="activate">Link card</button>
+      <button type="button" class="ghost-btn full" id="activate">Link card and start free trial</button>
       <p class="msg" id="msg2" role="status"></p>
     </section>
     <button type="button" class="clear-btn" id="signout">Sign out</button>
