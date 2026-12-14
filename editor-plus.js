@@ -1,10 +1,12 @@
-// TapNext editor extras: live preview, completion ring, jump bar, save dot, copy link.
+// TapNext editor extras: live preview, completion ring, save dot, copy link.
 // Runs after editor.js and only READS the form, so saving is untouched.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const main = $(".editor-container"), form = $("#form");
   if (!main || !form) return;
-  const THEME = { "": ["#0D0D10", "#F2A9BD", "#F4F4F6"], light: ["#F8F3F4", "#A94F68", "#29151B"], dark: ["#0D0D10", "#E4E4EC", "#F2F2F5"], navy: ["#122042", "#8FB0FF", "#EAF0FF"], pink: ["#2A1019", "#F2A9BD", "#F7ECEF"], green: ["#11301E", "#8FD4A6", "#EAF8EF"] };
+  // Same colors as profile.css: [page background, accent, text]
+  const PRO = /[?&]type=professional/.test(location.search);
+  const THEME = { "": ["#0B0B0D", "#CDCFD6", "#F2F1EC"], light: ["#F8F3F4", "#A94F68", "#29151B"], dark: ["#0D0D10", "#E4E4EC", "#F2F2F5"], navy: ["#0B1630", "#8FB0FF", "#EAF0FF"], pink: ["#0D0D10", "#E9B5C2", "#F7ECEF"], green: ["#0B1F14", "#8FD4A6", "#EAF8EF"] };
   const LINKS = [["phone", "CALL"], ["email", "MAIL"], ["ms", "MSG"], ["ig", "IG"], ["fb", "FB"], ["tt", "TT"], ["yt", "YT"], ["dc", "DC"], ["li", "IN"], ["web", "WEB"]];
 
   const pv = document.createElement("aside");
@@ -37,19 +39,12 @@
       ["Add a photo", !!photo], ["Add your name", !!name], ["Write a headline", !!val("sub")], ["Add your location", !!val("loc")],
       ["Add a phone or email", !!(val("phone") || val("email"))], ["Add a social link", LINKS.slice(2).some(([k]) => val(k))],
       ["Write an intro slide", $$("textarea[id^=sl]").some(t => t.value.trim())], ["Add your interests or skills", chips.length > 0],
-      ["Fill in a list section", rows], ["Add a photo, song or audio", !!($$(".gal-edit img").length || ($("[data-spot]") && $("[data-spot]").value.trim()) || $$(".audrow").length)]
+      ["Fill in a list section", rows], ["Add a photo, song or audio", !!($$(".gal-edit img").length || $$("[data-spot]").some(i => i.value.trim()) || $$(".audrow").length)]
     ];
     const done = checks.filter(x => x[1]).length, pct = done * 10, next = checks.find(x => !x[1]);
     $("#pvRing").style.setProperty("--p", pct); $("#pvPct").textContent = pct + "%";
     $("#pvMsg").textContent = pct === 100 ? "Profile complete" : pct >= 60 ? "Looking good" : "Getting started";
     $("#pvTip").textContent = next ? "Next: " + next[0].toLowerCase() : "Ready to publish";
-  }
-
-  function jump() {
-    let j = $(".jump"); if (!j) { j = document.createElement("nav"); j.className = "jump"; j.setAttribute("aria-label", "Jump to section"); $("#tabs").after(j); }
-    const secs = $$(".form-section", form).filter(s => !s.hidden && $("h2", s));
-    j.innerHTML = secs.map((s, i) => `<button type="button" data-i="${i}">${$("h2", s).textContent}</button>`).join("");
-    j.onclick = e => { const b = e.target.closest("button"); if (b) secs[+b.dataset.i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }); };
   }
 
   function copyLink() {
@@ -63,10 +58,59 @@
   if (st) new MutationObserver(() => { st.dataset.s = /Saving/.test(st.textContent) ? "saving" : "ok"; }).observe(st, { childList: true, characterData: true, subtree: true });
 
   let ready = false;
-  const init = () => { if (ready || !$("#name")) return; ready = true; jump(); copyLink(); update(); };
+  const init = () => { if (ready || !$("#name")) return; ready = true; copyLink(); update(); };
   new MutationObserver(init).observe(form, { childList: true });
   init();
   form.addEventListener("input", update);
-  form.addEventListener("click", () => setTimeout(() => { update(); if (ready) jump(); }, 0));
+  form.addEventListener("click", () => setTimeout(update, 0));
   form.addEventListener("change", () => setTimeout(update, 60));
+})();
+
+// National ID, front and back: PRIVATE. Kept only in this browser; never uploaded and never part of the public profile.
+(() => {
+  const form = document.getElementById("form");
+  if (!form || !window.indexedDB) return;
+  let owner = "device";
+  const db = new Promise((ok, no) => { const q = indexedDB.open("tn_private", 1); q.onupgradeneeded = () => q.result.createObjectStore("id"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  const run = async (mode, fn) => { const d = await db; return new Promise((ok, no) => { const t = d.transaction("id", mode), q = fn(t.objectStore("id")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
+  const who = (async () => { try { const s = (await window.sb.auth.getSession()).data.session; if (s) owner = s.user.id; } catch (e) {} })();
+  const shrink = async file => {
+    const im = await createImageBitmap(file), s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = im.width * s; c.height = im.height * s; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .85);
+  };
+  const view = src => {
+    const o = document.createElement("button"); o.type = "button"; o.className = "idp-view"; o.setAttribute("aria-label", "Close photo");
+    const im = document.createElement("img"); im.src = src; im.alt = ""; o.append(im); o.onclick = () => o.remove(); document.body.append(o);
+  };
+  function side(box, key, label) {
+    const el = document.createElement("div"); el.className = "idp-side";
+    el.innerHTML = `<b>${label}</b><button type="button" class="idp-pic" aria-label="View ${label.toLowerCase()} photo"></button>
+      <div class="idp-acts"><label class="btn-sm">Add photo<input type="file" accept="image/*" hidden></label><button type="button" class="btn-sm" data-x>Remove</button></div>`;
+    box.append(el);
+    const pic = el.querySelector(".idp-pic"), rm = el.querySelector("[data-x]"), inp = el.querySelector("input"), msg = box.parentElement.querySelector(".idp-msg");
+    const k = () => owner + ":" + key;
+    let src = "";
+    const draw = v => { src = v || ""; pic.innerHTML = ""; if (src) { const im = document.createElement("img"); im.src = src; im.alt = label; pic.append(im); } else pic.textContent = "No photo yet"; rm.hidden = !src; };
+    draw("");
+    who.then(() => run("readonly", s => s.get(k()))).then(draw).catch(() => {});
+    pic.onclick = () => { if (src) view(src); };
+    inp.onchange = async () => {
+      const f = inp.files[0]; inp.value = ""; if (!f) return;
+      try { await who; const v = await shrink(f); await run("readwrite", s => s.put(v, k())); draw(v); msg.textContent = label + " saved on this device."; }
+      catch (e) { msg.textContent = "Couldn't save that photo. Try a JPG or PNG."; }
+    };
+    rm.onclick = async () => { try { await run("readwrite", s => s.delete(k())); draw(""); msg.textContent = label + " removed."; } catch (e) { msg.textContent = "Couldn't remove it. Try again."; } };
+  }
+  function add() {
+    const sec = [...form.querySelectorAll(".form-section")].find(s => { const h = s.querySelector("h2"); return h && h.textContent.trim() === "Emergency info"; });
+    if (!sec || sec.querySelector(".idp")) return;
+    const w = document.createElement("div"); w.className = "idp";
+    w.innerHTML = `<h3>National ID photos</h3><p>Only for you. They never appear on your public profile and are saved on this device only.</p><div class="idp-grid"></div><p class="idp-msg" role="status"></p>`;
+    ["click", "input", "change"].forEach(ev => w.addEventListener(ev, e => e.stopPropagation()));   // keep the profile autosave out of this
+    sec.append(w);
+    const g = w.querySelector(".idp-grid"); side(g, "front", "Front"); side(g, "back", "Back");
+  }
+  new MutationObserver(add).observe(form, { childList: true });
+  add();
 })();

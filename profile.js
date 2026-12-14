@@ -40,7 +40,7 @@ const DATA = {
     sections:[
       ["user","About me","kv",[["Birthday","Mar 14"],["Hometown","Dasmariñas"],["Course","BSIT"],["Year","3rd"]]],
       ["star","Interests","chips",["Guitar","Photography","Road trips","Coffee","Gaming"]],
-      ["music","Favorite music","list",[["Build My Life","Patrick Barrett"],["Golden Hour","JVKE"]]],
+      
       ["grid","Gallery","gal",6],
       ["wallet","Payment accounts","copy",[["GCash","09171234567"],["GoTyme","014009757223"]]],
       ["brief","School projects and creative work","list",[["Campus app","Group project, 2026"]],0,"student"],
@@ -102,7 +102,7 @@ function ownerLink(){
   document.querySelector(".card-wrap").appendChild(p);
 }
 function hasData(kind,d){
-  if(kind==="spotify") return Array.isArray(d) && !!spot(d[0]);
+  if(kind==="spotify") return Array.isArray(d) && d.some(x=>spot(x));
   if(kind==="qr") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
   if(kind==="audio") return Array.isArray(d) && d.some(x=>audOk(x[1]));
   if(kind==="video"||kind==="cta") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
@@ -131,10 +131,40 @@ function openLb(src){
 }
 const SPOT_RE = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,5}\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{10,30})/;
 function spot(u){ const m = SPOT_RE.exec(String(u||"").trim()); return m ? {t:m[1], id:m[2]} : null; }
+let qrTried=false;
+function needQr(){
+  if(qrTried||document.querySelector('script[src*="qrcode"]')) return; qrTried=true;
+  const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+  sc.onload=()=>{ if(cur) render(true); }; document.head.appendChild(sc);
+}
 function qrImg(u){
-  try{ if(typeof qrcode!=="function") return ""; const q=qrcode(0,"M"); q.addData(String(u)); q.make(); return q.createDataURL(6,4); }catch{ return ""; }
+  try{ if(typeof qrcode!=="function"){ needQr(); return ""; } const q=qrcode(0,"M"); q.addData(String(u)); q.make(); return q.createDataURL(6,4); }catch{ return ""; }
 }
 const THEMES = ["light","dark","navy","pink","green"];
+function ensureBgCss(){
+  if(document.getElementById("tnBgCss")) return;
+  const st=document.createElement("style"); st.id="tnBgCss";
+  // The photo sits behind everything; it is tinted with the chosen theme's own page color, and the cards become see-through so it shows.
+  st.textContent=[
+    "body.has-bg{isolation:isolate}",
+    "body.has-bg::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--p) var(--bg-pct,45%),transparent),color-mix(in srgb,var(--p) var(--bg-pct,45%),transparent)),var(--user-bg) center/cover no-repeat}",
+    "body.has-bg .item{background:color-mix(in srgb,var(--p2) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}",
+    "body.has-bg .item .row,body.has-bg .item .kv div,body.has-bg .item .chips span,body.has-bg .item .qr,body.has-bg .item .aud{background:color-mix(in srgb,var(--p) 55%,transparent)}",
+    "body.has-bg .feat-i,body.has-bg .switcher,body.has-bg .home-link{background:color-mix(in srgb,var(--p2) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}"
+  ].join("\n");
+  document.head.appendChild(st);
+}
+const bgOk=d=>/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(d.bg||""));
+function applyBg(d){
+  ensureBgCss();
+  const b=document.body, s=b.style, ok=bgOk(d);
+  b.classList.toggle("has-bg",ok);
+  if(ok){
+    const n=Number(d.bgDim), dim=d.bgDim==null||d.bgDim===""||!Number.isFinite(n)?45:Math.min(80,Math.max(0,Math.round(n)));
+    s.setProperty("--user-bg",`url("${d.bg}")`); s.setProperty("--bg-pct",dim+"%");
+  } else ["--user-bg","--bg-pct"].forEach(p=>s.removeProperty(p));
+}
+// profile.css already defines every theme, so the page uses its own colors; only the accent is set here.
 function applyTheme(d){
   const b=document.body, s=b.style;
   if(THEMES.includes(d.theme)) b.dataset.theme=d.theme; else delete b.dataset.theme;
@@ -143,6 +173,7 @@ function applyTheme(d){
     const n=parseInt(a.slice(1),16), lum=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;
     s.setProperty("--ac",a); s.setProperty("--ac2","color-mix(in srgb,"+a+" 60%,#000)"); s.setProperty("--on",lum>.6?"#1C0A12":"#fff");
   } else ["--ac","--ac2","--on"].forEach(p=>s.removeProperty(p));
+  applyBg(d);
 }
 async function showCommunity(d){
   const el=$("community"); el.hidden=true;
@@ -157,7 +188,7 @@ function body(kind,d){
   if(kind==="video") return d.filter(x=>okUrl(x[1])).slice(0,4).map(([t,u])=>{ const id=ytId(u);
     return id ? `<div class="vid"><b>${esc(t)}</b><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(t)}"></iframe></div></div>`
               : `<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><div><b>${esc(t)}</b><small>Watch video</small></div></a>`; }).join("");
-  if(kind==="spotify"){ const m=spot(d[0]); return m ? `<div class="spot"><iframe src="https://open.spotify.com/embed/${m.t}/${m.id}" height="${/^(track|episode)$/.test(m.t)?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe></div>` : ""; }
+  if(kind==="spotify") return d.slice(0,5).map(spot).filter(Boolean).map(m=>`<div class="spot"><iframe src="https://open.spotify.com/embed/${m.t}/${m.id}" height="${/^(track|episode)$/.test(m.t)?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe></div>`).join("");
   if(kind==="qr") return `<div class="qrs">${d.filter(x=>okUrl(x[1])).slice(0,3).map(([l,u])=>{const img=qrImg(u);return `<div class="qr">${img?`<img src="${img}" alt="QR code for ${esc(l)}">`:""}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></div>`}).join("")}</div>`;
   if(kind==="kv") return `<div class="kv">${d.filter(x=>x[1]).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
   if(kind==="chips") return `<div class="chips">${d.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
@@ -167,6 +198,11 @@ function body(kind,d){
   return d.map(([a,b])=>{ const u=asUrl(b); return `<div class="row"><div><b>${esc(a)}</b>${b?(u?`<small><a class="inl" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(b).replace(/^https?:\/\//i,""))}</a></small>`:`<small>${esc(b)}</small>`):""}</div></div>`; }).join("");
 }
 
+function copyText(v){
+  const ok=()=>toast("Copied "+v), no=()=>toast("Copy failed");
+  const old=()=>{ try{ const t=document.createElement("textarea"); t.value=v; t.setAttribute("readonly",""); t.style.cssText="position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0,v.length); const r=document.execCommand("copy"); t.remove(); r?ok():no(); }catch{ no(); } };
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(v).then(ok,old); else old();
+}
 function setPhoto(src){const p=$("photo");if(src){p.src=src;p.hidden=false}else{p.removeAttribute("src");p.hidden=true}}
 
 function render(keep){
@@ -179,7 +215,7 @@ function render(keep){
   document.querySelector(".switcher").hidden = !!U;
   $("editLink").hidden = !!U;
   document.title = (d.name||"Profile") + " | TapNext";
-  const secs = d.sections.filter(s=>s[4]!==1 && hasData(s[2],s[3]));
+  const secs = d.sections.filter(s=>s[4]!==1 && s[1]!=="Favorite music" && hasData(s[2],s[3]));
   // Personal: Student, Gamer and Athlete tabs. The owner previewing sees all three; visitors only see tabs that have something in them.
   const personal = type==="personal";
   const shown = !personal ? [] : (U ? Object.keys(CATL).filter(c=>secs.some(s=>catOf(s)===c) || (d.tools && d.tools[c] && d.tools[c].show)) : Object.keys(CATL));
@@ -228,17 +264,26 @@ async function pushTools(c,say){
     cur.d.tools=d.tools; if(say) toast(on?"Shared on your public profile":"Hidden from your public profile"); return true;
   }catch(e){ toast("Couldn't update. Check your connection and plan."); return false; }
 }
+let toolsTried=false;
+function loadTools(){
+  if(toolsTried||document.querySelector('script[src*="tools-core"]')) return; toolsTried=true;
+  if(!document.querySelector('link[href*="tools-core"]')){ const l=document.createElement("link"); l.rel="stylesheet"; l.href="tools-core.css"; document.head.appendChild(l); }
+  const sc=document.createElement("script"); sc.src="tools-core.js"; sc.onload=()=>{ if(cur) render(true); }; document.head.appendChild(sc);
+}
 function addTools(){
-  if(!window.TNTools) return;
+  if(!window.TNTools){ loadTools(); return; }
   const d=cur.d, t=d.tools&&d.tools[cat];
   if(U && !(t&&t.show)) return;                       // visitors: only when the owner shares it
   const acc=$("acc"), it=document.createElement("div"); it.className="item open";
-  it.innerHTML=`<button class="head" aria-expanded="true"><span class="ico">${svg("chart")}</span>${U?"Today":CATL[cat]+" work tools"}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="body"><div><div class="inner"></div></div></div>`;
+  it.innerHTML=`<button class="head" aria-expanded="true"><span class="ico">${svg("chart")}</span>Today<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="body"><div><div class="inner"></div></div></div>`;
   const a=acc.querySelector(".cat-empty")||acc.querySelector(".cat-tabs");
   if(a) a.after(it); else acc.prepend(it);
   const inner=it.querySelector(".inner");
   if(U){ TNTools.view(inner,cat,t); return; }
-  TNTools.mount(inner,cat);
+  // Owner: same read-only card visitors get (no add-task, timers or buttons). Editing happens in My tools.
+  const pv=document.createElement("div"); inner.appendChild(pv);
+  TNTools.view(pv,cat,TNTools.snapshot(cat));
+  const go=document.createElement("a"); go.className="tn-ghost"; go.href="tools.html#"+cat; go.textContent="Open my tools"; inner.appendChild(go);
   const extra={student:"your focus sessions",gamer:"your play log",athlete:"your workout log"}[cat], box=document.createElement("label");
   box.className="tn-share"; box.innerHTML=`<input type="checkbox" ${isOn(cat)?"checked":""}><span>Show on my public profile<small>Visitors see today's tasks and ${extra}. They never see your uploads or the AI Reviewer.</small></span>`;
   inner.appendChild(box);
@@ -247,8 +292,8 @@ function addTools(){
     d.tools=d.tools||{}; d.tools[mine]={...(d.tools[mine]||{}),show:e.target.checked};
     if(!(await pushTools(mine,true))){ d.tools[mine].show=!e.target.checked; e.target.checked=!e.target.checked; }
   };
-  // keep the shared copy fresh while sharing is on
-  TNTools.onChange=()=>{ if(!isOn(mine)) return; const {show,...old}=(cur.d.tools[mine]||{}); if(norm(old)===norm(TNTools.snapshot(mine))) return; clearTimeout(tTimer); tTimer=setTimeout(()=>pushTools(mine,false),1500); };
+  // keep the shared copy fresh while sharing is on (tools are edited in My tools, so refresh it whenever the owner opens their profile)
+  if(isOn(mine)){ const {show,...old}=(cur.d.tools[mine]||{}); if(norm(old)!==norm(TNTools.snapshot(mine))){ clearTimeout(tTimer); tTimer=setTimeout(()=>pushTools(mine,false),800); } }
 }
 function showSlide(){
   const s = cur.d.slides||[];
@@ -267,7 +312,7 @@ function setOpen(item,open){item.classList.toggle("open",open);item.querySelecto
 document.addEventListener("click",e=>{
   const ct=e.target.closest(".cat-tab"); if(ct){cat=ct.dataset.cat;render(true);const a=document.querySelector('.cat-tab[aria-selected="true"]');if(a)a.focus();return}
   const h=e.target.closest(".head"); if(h){const it=h.parentElement;setOpen(it,!it.classList.contains("open"));syncToggle()}
-  const c=e.target.closest(".copy"); if(c){navigator.clipboard?.writeText(c.dataset.v).then(()=>toast("Copied "+c.dataset.v),()=>toast("Copy failed"))}
+  const c=e.target.closest(".copy"); if(c) copyText(c.dataset.v);
   const t=e.target.closest(".switcher button"); if(t){if(t.classList.contains("locked")){location.href="subscribe.html?plan="+t.dataset.t;return}type=t.dataset.t;sessionStorage.setItem("selectedProfile",type);history.replaceState(null,"","?type="+type);load()}
 });
 document.addEventListener("click",e=>{ const im=e.target.closest(".gal img"); if(im) openLb(im.currentSrc||im.src); });
@@ -279,15 +324,19 @@ $("toggleAll").onclick = ()=>{
 };
 $("save").onclick = ()=>{
   if(!cur) return;
-  const d=cur.d, clean=x=>String(x||"").replace(/[\r\n]+/g," ");
-  let v=`BEGIN:VCARD\nVERSION:3.0\nFN:${clean(d.name)}\n`;
-  if(d.sub) v+=`TITLE:${clean(d.sub)}\n`;
-  if(d.phone) v+=`TEL:${clean(d.phone)}\n`;
-  if(d.email) v+=`EMAIL:${clean(d.email)}\n`;
-  v+="END:VCARD";
+  const d=cur.d, line=x=>String(x||"").replace(/[\r\n]+/g," ").trim(), vc=x=>line(x).replace(/([\\;,])/g,"\\$1");
+  const parts=line(d.name).split(/\s+/).filter(Boolean), last=parts.length>1?parts.pop():"", first=parts.join(" ");
+  let v=`BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${vc(d.name)}\r\nN:${vc(last)};${vc(first)};;;\r\n`;
+  if(d.sub) v+=`TITLE:${vc(d.sub)}\r\n`;
+  if(d.phone) v+=`TEL;TYPE=CELL:${line(d.phone)}\r\n`;
+  if(d.email) v+=`EMAIL:${line(d.email)}\r\n`;
+  if(d.loc) v+=`ADR;TYPE=HOME:;;${vc(d.loc)};;;;\r\n`;
+  (d.quick||[]).forEach(([k,h])=>{ if(/^https?:\/\//i.test(h)) v+=`URL:${line(h)}\r\n`; });
+  v+="END:VCARD\r\n";
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([v],{type:"text/vcard"}));
-  a.download=String(d.name||"contact").replace(/\s+/g,"_")+".vcf"; a.click(); URL.revokeObjectURL(a.href);
+  a.href=URL.createObjectURL(new Blob([v],{type:"text/vcard;charset=utf-8"}));
+  a.download=(String(d.name||"contact").replace(/[^\w\-]+/g,"_")||"contact")+".vcf"; a.style.display="none";
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(a.href); },1500);
   toast("Contact saved");
 };
 // Lock a profile type when the signed-in owner has no active plan for it
@@ -311,3 +360,29 @@ async function lockTabs(){
 const side=document.createElement("div"); side.className="pf-side";
 $("hero").before(side); ["hero","quick","community","emptyNote","sampleNote"].forEach(id=>side.appendChild($(id)));
 lockTabs().then(load);
+
+// National ID photos on the OWNER's own view, read from this device. Never shown on a public ?u= link.
+(async () => {
+  const acc = document.getElementById("acc");
+  if (!acc || !window.indexedDB || new URLSearchParams(location.search).has("u")) return;
+  let owner = "device";
+  try { const s = (await window.sb.auth.getSession()).data.session; if (s) owner = s.user.id; } catch (e) {}
+  let photos = [];
+  try {
+    const db = await new Promise((ok, no) => { const q = indexedDB.open("tn_private", 1); q.onupgradeneeded = () => q.result.createObjectStore("id"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    const get = side => new Promise(ok => { const q = db.transaction("id").objectStore("id").get(owner + ":" + side); q.onsuccess = () => ok(q.result); q.onerror = () => ok(""); });
+    photos = [["Front", await get("front")], ["Back", await get("back")]].filter(p => p[1]);
+  } catch (e) { return; }
+  if (!photos.length) return;
+  const box = document.createElement("details");
+  box.open = true; box.style.cssText = "margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:16px";
+  box.innerHTML = `<summary style="cursor:pointer;font-weight:700">National ID · only you can see this</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px"></div>`;
+  photos.forEach(([label, src]) => {
+    const im = document.createElement("img"); im.src = src; im.alt = "National ID, " + label.toLowerCase(); im.style.cssText = "width:100%;border-radius:12px;cursor:zoom-in";
+    im.onclick = () => { const o = document.createElement("div"), big = im.cloneNode(); o.style.cssText = "position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(5,5,6,.94);cursor:zoom-out"; big.style.cssText = "max-width:100%;max-height:90vh;border-radius:12px"; o.append(big); o.onclick = () => o.remove(); document.body.append(o); };
+    box.lastElementChild.append(im);
+  });
+  const place = () => { if (box.parentElement !== acc) acc.append(box); };   // the page redraws this area, so put it back
+  new MutationObserver(place).observe(acc, { childList: true });
+  place();
+})();

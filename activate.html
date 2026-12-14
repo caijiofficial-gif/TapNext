@@ -18,13 +18,14 @@
 .cats .term[aria-checked=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .pn{font:800 22px 'Bricolage Grotesque',sans-serif}
 .plan-status li a{margin-top:10px}
+.nav-actions #toLogin{width:auto;margin:0;padding:9px 20px;font-size:14px}
 @media(max-width:560px){.cats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <nav class="navbar">
   <a href="index.html" class="logo">Tap<span>Next.</span></a>
-  <div class="nav-actions"><a href="story.html" class="back-link">Our story</a><a href="index.html" class="back-link">Back to home</a></div>
+  <div class="nav-actions"><button type="button" class="primary-btn" id="toLogin">Log in</button><a href="index.html" class="back-link">Back to home</a></div>
 </nav>
 <main class="editor-container">
   <div class="editor-heading">
@@ -72,7 +73,6 @@
       <div class="form-group" style="margin-top:14px"><label for="code">Card code</label><input id="code" autocomplete="off" autocapitalize="characters" placeholder="TN-XXXX-XXXX"></div>
       <div class="form-group"><label for="cardpw">Create a password</label><input id="cardpw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
       <button type="button" class="ghost-btn full" id="activate">Link card and start free trial</button>
-      <button type="button" class="primary-btn" id="toLogin" style="margin-top:12px">Log in</button>
       <p class="msg" id="msg2" role="status"></p>
     </section>
     <button type="button" class="clear-btn" id="signout">Sign out</button>

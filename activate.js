@@ -56,7 +56,7 @@ async function render(session) {
     const status = on ? days + (days === 1 ? " day left" : " days left") + " · until " + fmt(byPlan[p])
       : byPlan[p] ? "Expired " + fmt(byPlan[p]) : "Not subscribed";
     const act = byPlan[p]
-      ? `<a class="primary-btn" href="editor.html?type=${p}">Edit ${PLANS[p]}</a><a class="btn-sm" href="subscribe.html?plan=${p}">Renew</a>`
+      ? `<a class="btn-sm" href="subscribe.html?plan=${p}">Renew</a>`
       : (cards && cards.length ? `<button type="button" class="primary-btn" data-start="${p}">Activate ${p === "personal" ? 30 : 15} days free</button>` : "")
         + `<a class="ghost-btn" href="subscribe.html?plan=${p}">Subscribe instead</a>`;
     return `<li class="${byPlan[p] ? "" : "locked"}"><span>${PLANS[p]}</span><span class="${on ? "on" : "off"}">${byPlan[p] ? status : "🔒 Locked"}</span>${act}</li>`;

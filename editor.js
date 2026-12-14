@@ -17,14 +17,13 @@ const SCHEMA = {
     community: true,
     slides: ["Who you are", "What you are up to now", "How people can reach you"],
     sections: [
-      {i:"user",  t:"About me", k:"kv", labels:["Birthday","Hometown","Course","Grade or year level"]},
-      {i:"star",  t:"Interests", k:"chips", hint:"Separate with commas, e.g. guitar, travel, coffee"},
-      {i:"music", t:"Favorite music", k:"list", a:["Song","Artist"], add:"song"},
+      {i:"user",  t:"About me", k:"kv", labels:["Birthday","Hometown"]},
+      {i:"star",  t:"Hobbies and interests", k:"chips", hint:"What you love doing, separated with commas, e.g. guitar, basketball, cooking, travel"},
       {i:"grid",  t:"Gallery", k:"gal"},
       {i:"wallet",t:"Payment accounts", k:"copy", a:["Account, e.g. GCash","Number"], add:"account"},
-      {i:"music", t:"Profile music", k:"spotify"},
+      {i:"music", t:"Music", k:"spotify"},
       {i:"grid",  t:"QR codes", k:"qr", a:["Label, e.g. My portfolio","Link"], add:"QR code"},
-      {i:"music", t:"Audio sample", k:"audio", d:"Singers, musicians and creators can upload a short clip. Visitors choose whether to press play."},
+      {i:"music", t:"Voice or song", k:"audio", d:"Upload a short voice intro of yourself, or a song you sing or made. Visitors choose whether to press play."},
       {i:"video", t:"Videos", k:"video", d:"Add up to 4 videos from YouTube, TikTok or Facebook. YouTube videos play right on your profile.", a:["Title, e.g. School recital","Video link"], add:"video"},
       {i:"brief", t:"School projects and creative work", k:"list", cat:"student", d:"School projects, creative work and performances. Add clips in Videos.", a:["Project name","Link or short details"], add:"project"},
       {i:"trophy",t:"Certificates and achievements", k:"list", cat:"student", a:["Certificate or achievement","Issuer and year"], add:"award"},
@@ -32,12 +31,14 @@ const SCHEMA = {
       {i:"star",  t:"Featured highlights", k:"featured", d:"Up to 3 things you want visitors to notice first. They appear at the top of your profile.", a:["Highlight, e.g. Regional MVP 2026","Short detail"], add:"highlight"},
       {i:"game",  t:"Gaming profile", k:"kv", cat:"gamer", labels:["Username","Main game","Platform","Rank"]},
       {i:"game",  t:"Favorite games", k:"chips", cat:"gamer", hint:"Separate with commas, e.g. Valorant, Mobile Legends, Minecraft"},
-      {i:"trophy",t:"Gaming achievements", k:"list", cat:"gamer", d:"Rankings, tournament results and milestones. Add gaming clips in Videos.", a:["Achievement or rank","Game and season"], add:"achievement"},
+      {i:"trophy",t:"Gaming achievements", k:"list", cat:"gamer", d:"Rankings, tournament results and milestones. Add your clips in Gaming highlights.", a:["Achievement or rank","Game and season"], add:"achievement"},
+      {i:"video", t:"Gaming highlights", k:"video", cat:"gamer", d:"Add up to 4 highlight clips from YouTube, TikTok or Facebook. YouTube clips play right on your profile.", a:["Title, e.g. Ace clutch in Valorant","Video link"], add:"highlight clip"},
       {i:"user",  t:"Athlete profile", k:"kv", cat:"athlete", labels:["Sport","Team","Position","Level"]},
       {i:"trophy",t:"Records and results", k:"list", cat:"athlete", d:"Awards, records and competition results. Add training or game highlights in Videos and Gallery.", a:["Result, award or record","Event and year"], add:"result"},
-      {i:"cap",   t:"School", k:"kv", cat:"student", labels:["School"]},
+      {i:"cap",   t:"School", k:"kv", cat:"student", labels:["School","Course","Grade or year level"]},
       {i:"game",  t:"Gaming profile links", k:"list", cat:"gamer", d:"Your Steam, Discord, Twitch or in-game profile links.", a:["Platform, e.g. Steam","Profile link"], add:"gaming link"},
-      {i:"star",  t:"Athletic interests", k:"chips", cat:"athlete", hint:"Separate with commas, e.g. running, weight training, volleyball"}]},
+      {i:"star",  t:"Athletic interests", k:"chips", cat:"athlete", hint:"Separate with commas, e.g. running, weight training, volleyball"},
+      {i:"user", t:"Emergency info", k:"kv", off:1, d:"Hidden until you turn it on. Anyone who opens your profile can read this, so add only what a helper needs. Never add ID numbers or ID photos.", labels:["Emergency contact name","Relationship","Contact number","Blood type","Allergies","Medical conditions or notes"]}]},
   professional: {
     headline: "e.g. Product Designer at Acme",
     slides: ["What you do", "Who you help and how", "How to work with you"],
@@ -50,13 +51,14 @@ const SCHEMA = {
       {i:"grid",  t:"Portfolio", k:"gal"},
       {i:"wallet",t:"Payment accounts", k:"copy", a:["Account, e.g. GCash","Number"], add:"account"},
       {i:"grid",  t:"QR codes", k:"qr", a:["Label, e.g. Portfolio","Link"], add:"QR code"},
-      {i:"music", t:"Audio sample", k:"audio", d:"Add a short voice-over, podcast clip or original audio. Visitors choose whether to press play."},
+      {i:"music", t:"Voice intro or audio", k:"audio", d:"Add a short voice intro, voice-over, podcast clip or original audio. Visitors choose whether to press play."},
       {i:"video", t:"Videos", k:"video", d:"Add up to 4 videos from YouTube, TikTok or Facebook. YouTube videos play right on your profile.", a:["Title, e.g. Product demo","Video link"], add:"video"},
       {i:"brief", t:"Projects", k:"list", d:"Case studies and work you want to show.", a:["Project name","Link or short details"], add:"project"},
       {i:"trophy",t:"Awards and certificates", k:"list", a:["Award or certificate","Issuer and year"], add:"award"},
       {i:"star",  t:"Featured highlights", k:"featured", d:"Up to 3 things you want visitors to notice first. They appear at the top of your profile.", a:["Highlight, e.g. 10 years in fintech","Short detail"], add:"highlight"},
       {i:"cal",   t:"Book an appointment", k:"cta", d:"Add a booking link so clients can schedule a call or meeting. It shows as a button at the top of your profile.", a:["Button text, e.g. Book a free call","Booking link"], add:"booking link"},
-      {i:"file",  t:"Resume", k:"cta", d:"Link to your resume (Google Drive, Dropbox or a PDF link). Visitors can view or download it.", a:["Button text, e.g. Download my resume","Resume link"], add:"resume link"}]}
+      {i:"file",  t:"Resume", k:"cta", d:"Link to your resume (Google Drive, Dropbox or a PDF link). Visitors can view or download it.", a:["Button text, e.g. Download my resume","Resume link"], add:"resume link"},
+      {i:"user", t:"Emergency info", k:"kv", off:1, d:"Hidden until you turn it on. Anyone who opens your profile can read this, so add only what a helper needs. Never add ID numbers or ID photos.", labels:["Emergency contact name","Relationship","Contact number","Blood type","Allergies","Medical conditions or notes"]}]}
 }[type];
 
 let saved = {};
@@ -65,10 +67,27 @@ let photo = saved.photo || "";
 const CATS = [["student","Student"],["gamer","Gamer"],["athlete","Athlete"]];
 let category = saved.category || "student";
 let theme = saved.theme || "", accent = saved.accent || "", communities = [];
+const dimOf = v => { const n = Number(v); return v == null || v === "" || !Number.isFinite(n) ? 45 : Math.min(80, Math.max(0, Math.round(n))); };
+let bg = typeof saved.bg === "string" ? saved.bg : "", bgDim = dimOf(saved.bgDim);
 const GALMAX = type === "personal" ? 5 : 6;
+const SPOTMAX = 5;
+const spotRow = u => `<div class="audrow"><input data-spot type="url" aria-label="Spotify link" placeholder="https://open.spotify.com/track/..." value="${esc(u || "")}"><button type="button" class="rm" aria-label="Remove link">×</button></div>`;
 const SPOT = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,5}\/)?(?:track|album|playlist|episode|show|artist)\/[A-Za-z0-9]{10,30}/;
-const THEMES = [["","Default","#17171C","#F2A9BD"],["light","Light","#F8F3F4","#A94F68"],["dark","Dark","#0D0D10","#E4E4EC"],["navy","Navy","#122042","#8FB0FF"],["pink","Pink","#2A1019","#F2A9BD"],["green","Green","#11301E","#8FD4A6"]];
+// Same colors as profile.css: [page background, accent, text, card]
+const PAL = {"":["#0B0B0D","#CDCFD6","#F2F1EC","#141417"],light:["#F8F3F4","#A94F68","#29151B","#FFFFFF"],dark:["#0D0D10","#E4E4EC","#F2F2F5","#17171C"],navy:["#0B1630","#8FB0FF","#EAF0FF","#122042"],pink:["#0D0D10","#E9B5C2","#F7ECEF","#2A1019"],green:["#0B1F14","#8FD4A6","#EAF8EF","#11301E"]};
+const THEMES = [["","Default","#141417","#CDCFD6"],["light","Light","#F8F3F4","#A94F68"],["dark","Dark","#0D0D10","#E4E4EC"],["navy","Navy","#122042","#8FB0FF"],["pink","Pink","#2A1019","#F2A9BD"],["green","Green","#11301E","#8FD4A6"]];
 const ACCENTS = [["#E9B5C2","Pink"],["#B9A4FF","Violet"],["#F2A38C","Coral"],["#8FB0FF","Blue"],["#8FD4A6","Mint"],["#F5D067","Gold"],["#A94F68","Rose"]];
+const TITLES = new Set(SCHEMA.sections.map(s => s.t));
+const savedSec = (s, i) => {
+  const a = saved.sections || [];
+  const r = a.find(x => x && (x[1] === s.t || (s.t === "Music" && x[1] === "Profile music")) && x[2] === s.k) || (a[i] && a[i][2] === s.k && !TITLES.has(a[i][1]) ? a[i] : null);
+  if (s.t === "School" && s.k === "kv") {   // Course and Grade moved here from About me
+    const ab = a.find(x => x && x[1] === "About me" && x[2] === "kv"), old = ab && Array.isArray(ab[3]) ? ab[3] : [];
+    const d = [0, 1, 2].map(j => (r && r[3] && r[3][j] && r[3][j][1]) || (j ? (old[j + 1] && old[j + 1][1]) || "" : ""));
+    return d.some(Boolean) ? [s.i, s.t, s.k, d.map((v, j) => [s.labels[j], v]), r ? r[4] : 0, s.cat || ""] : r;
+  }
+  return r;
+};
 const remote = {signedIn:false, userId:null, email:"", profileId:null, slug:"", published:false, cards:[], pro:null, subs:{}};
 
 const row = (k, a, v = []) => k === "skills"
@@ -76,16 +95,16 @@ const row = (k, a, v = []) => k === "skills"
   : `<div class="erow"><input data-f aria-label="${esc(a[0])}" placeholder="${esc(a[0])}" value="${esc(v[0])}"><input data-f aria-label="${esc(a[1])}" placeholder="${esc(a[1])}" value="${esc(v[1])}"><button type="button" class="mv" aria-label="Move up">↑</button><button type="button" class="rm" aria-label="Remove row">×</button></div>`;
 const thumb = src => `<figure><img src="${esc(src)}" alt=""><button type="button" class="rm" aria-label="Remove photo">×</button></figure>`;
 
-const audRow = (t, u) => `<div class="audrow" data-url="${esc(u)}"><input data-t aria-label="Audio title" placeholder="Title, e.g. My cover of ..." maxlength="60" value="${esc(t)}"><button type="button" class="rm" aria-label="Remove audio">×</button><audio controls preload="none" src="${esc(u)}"></audio></div>`;
+const audRow = (t, u) => `<div class="audrow" data-url="${esc(u)}"><input data-t aria-label="Audio title" placeholder="Title, e.g. Hi, I'm Jay, or My cover of ..." maxlength="60" value="${esc(t)}"><button type="button" class="rm" aria-label="Remove audio">×</button><audio controls preload="none" src="${esc(u)}"></audio></div>`;
 
 function sectionHTML(s, i) {
-  const d = saved.sections && saved.sections[i] ? saved.sections[i][3] : null;
-  const off = !!(saved.sections && saved.sections[i] && saved.sections[i][4] === 1);
+  const sv = savedSec(s, i), d = sv ? sv[3] : null;
+  const off = sv ? sv[4] === 1 : !!s.off;   // new private sections start hidden
   let b = "";
   if (s.k === "kv") b = `<div class="two">${s.labels.map((l, j) => `<div class="form-group"><label for="s${i}k${j}">${esc(l)}</label><input id="s${i}k${j}" data-kv="${j}" value="${esc(d && d[j] ? d[j][1] : "")}"></div>`).join("")}</div>`;
   else if (s.k === "chips") b = `<div class="form-group"><input data-chips aria-label="${esc(s.t)}" value="${esc(Array.isArray(d) ? d.join(", ") : "")}"><p class="hint">${esc(s.hint)}</p></div>`;
-  else if (s.k === "spotify") b = `<div class="form-group"><input data-spot type="url" aria-label="Spotify link" placeholder="https://open.spotify.com/track/..." value="${esc(Array.isArray(d) && d[0] ? d[0] : "")}"><p class="hint" data-spothint>Paste a Spotify song, album or playlist link. Visitors can play it right on your profile.</p></div>`;
-  else if (s.k === "audio") b = `<div data-aud>${(Array.isArray(d) ? d : []).filter(x => x && x[1]).map(x => audRow(x[0], x[1])).join("")}</div><label class="add-btn">Upload audio (mp3 or m4a, up to 5 MB)<input type="file" accept="audio/*" hidden data-audin></label><p class="hint">Up to 2 clips. Keep each one short, about 30 to 60 seconds.</p>`;
+  else if (s.k === "spotify") b = `<div data-spotbox>${(Array.isArray(d) && d.length ? d : [""]).slice(0, SPOTMAX).map(spotRow).join("")}</div><button type="button" class="add-btn" data-addspot>Add Spotify link</button><p class="hint" data-spothint>Paste Spotify links to songs, albums, playlists or an artist. For a top 5, add 5 song links or one playlist. Visitors can play them right on your profile.</p>`;
+  else if (s.k === "audio") b = `<div data-aud>${(Array.isArray(d) ? d : []).filter(x => x && x[1]).map(x => audRow(x[0], x[1])).join("")}</div><label class="add-btn">Upload a voice or song (mp3 or m4a, up to 5 MB)<input type="file" accept="audio/*" hidden data-audin></label><p class="hint">Up to 2 clips. Keep each one short, about 30 to 60 seconds.</p>`;
   else if (s.k === "gal") b = `<div class="gal-edit" data-gal>${(Array.isArray(d) ? d : []).map(thumb).join("")}</div><label class="add-btn">Add photos (up to ${GALMAX})<input type="file" accept="image/*" multiple hidden data-galin></label>`;
   else {
     const rows = Array.isArray(d) && d.length ? d : [[]];
@@ -98,9 +117,51 @@ const field = (id, label, v, extra = "") => `<div class="form-group"><label for=
 let L = saved.links || {};
 
 function appearanceHTML() {
-  return `<section class="form-section"><h2>Colors</h2><p>Choose a theme, then add an accent color to combine with it. Auto uses the theme's own color.</p>
-    <div class="form-group"><span class="lbl">Theme</span><div class="pick" role="radiogroup" aria-label="Theme">${THEMES.map(([v, n, bg, ac]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-th="${v}"><i style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></i>${n}</button>`).join("")}</div></div>
-    <div class="form-group"><span class="lbl">Accent color</span><div class="pick" role="radiogroup" aria-label="Accent color"><button type="button" class="pk" role="radio" aria-checked="false" data-ac=""><i style="background:#ddd"></i>Auto</button>${ACCENTS.map(([c, n]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-ac="${c}"><i style="background:${c}"></i>${n}</button>`).join("")}<span class="pk custom" aria-checked="false"><i style="background:conic-gradient(#f55,#fd5,#5d5,#5df,#55f,#f5f,#f55)"></i>Custom<input type="color" id="accCustom" aria-label="Custom accent color" value="#A94F68"></span></div></div></section>`;
+  const open = colorsOpen();
+  const grp = (k, n, t, d, body) => `<div class="cgrp"><div class="chead"><span class="cnum">${n}</span><div><span class="lbl">${t}</span><p class="hint">${d}</p></div><span class="ccur" data-cur="${k}"></span></div>${body}</div>`;
+  return `<section class="form-section" id="colorsSec"><div class="chdr"><h2>Colors</h2><button type="button" class="btn-sm" id="colorsToggle" aria-expanded="${open}" aria-controls="colorsBody">${open ? "Minimize" : "Expand"}</button></div>
+    <p class="csum" id="colorsSum" ${open ? "hidden" : ""}></p>
+    <div id="colorsBody" ${open ? "" : "hidden"}>
+    <p class="hint" style="margin:10px 0 0">Colors change how your public profile looks to everyone who opens your card. The preview below shows it live.</p>
+    <div class="cprev" id="cprev" aria-label="Profile color preview"><div class="cp-in"><div class="cp-av" id="cpAv">A</div><b class="cp-n" id="cpName">Your name</b><small class="cp-s" id="cpSub">Your headline</small>
+      <div class="cp-row"><span class="cp-btn">Save contact</span><span class="cp-chip">Interest</span><span class="cp-chip">Skill</span></div>
+      <div class="cp-card"><span>GCash<small>0917 000 0000</small></span><span class="cp-btn sm">Copy</span></div></div></div>
+    ${grp("theme", 1, "Theme", "Used for your profile's page background, cards and text colors. Pick one.",
+      `<div class="pick" role="radiogroup" aria-label="Theme">${THEMES.map(([v, n, bg, ac]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-th="${v}"><i style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></i>${n}</button>`).join("")}</div>`)}
+    ${grp("accent", 2, "Accent color", "Used for buttons, tabs, icons, progress bars and links. Auto uses the theme's own color. Custom lets you pick any color.",
+      `<div class="pick" role="radiogroup" aria-label="Accent color"><button type="button" class="pk" role="radio" aria-checked="false" data-ac=""><i style="background:#ddd"></i>Auto</button>${ACCENTS.map(([c, n]) => `<button type="button" class="pk" role="radio" aria-checked="false" data-ac="${c}"><i style="background:${c}"></i>${n}</button>`).join("")}<span class="pk custom" aria-checked="false"><i style="background:conic-gradient(#f55,#fd5,#5d5,#5df,#55f,#f5f,#f55)"></i>Custom<input type="color" id="accCustom" aria-label="Custom accent color" value="#A94F68"></span></div>`)}
+    ${grp("bg", 3, "Background photo", "Optional. Shown behind your whole profile, with your cards on top. This page changes right away so you can see it.",
+      `<div class="photo-edit"><img id="bgPrev" alt="Background preview" style="width:132px;height:88px;border-radius:14px" ${bg ? `src="${esc(bg)}"` : "hidden"}>
+        <div class="photo-actions"><label class="btn-sm" style="cursor:pointer">Choose background<input type="file" id="bgIn" accept="image/*" hidden></label><button type="button" class="btn-sm" id="bgRm" ${bg ? "" : "hidden"}>Remove</button></div></div>
+      <label class="lbl" for="bgDim" style="margin-top:16px">Darken photo: <span id="bgDimV">${bgDim}</span>%</label>
+      <input id="bgDim" type="range" min="0" max="80" step="5" value="${bgDim}" style="padding:0;min-height:28px;border:0;background:none;accent-color:#CDCFD6">`)}
+    </div></section>`;
+}
+const colorsOpen = () => { try { return localStorage.tn_colors_open !== "0"; } catch { return true; } };
+function colorSum() {
+  const th = THEMES.find(t => t[0] === theme) || THEMES[0], pre = ACCENTS.find(a => a[0].toLowerCase() === (accent || "").toLowerCase());
+  const t = th[1], a = !accent ? "Auto" : pre ? pre[1] : "Custom " + accent.toUpperCase(), g = /^data:image/.test(bg) ? "Photo, " + bgDim + "% dark" : "None";
+  const set = (k, v) => { const el = $(`[data-cur="${k}"]`); if (el) el.textContent = v; };
+  set("theme", t); set("accent", a); set("bg", g);
+  colorPrev();
+  const sm = $("#colorsSum"); if (sm) sm.textContent = `Theme: ${t} · Accent: ${a} · Background: ${g}`;
+}
+function colorPrev() {
+  const pv = $("#cprev"); if (!pv) return;
+  const th = THEMES.find(t => t[0] === theme) ? theme : "", [pb, pa0, pt, pc] = PAL[th], pa = th === "" && type === "professional" ? "#E4E4EC" : pa0, hex = /^#[0-9a-f]{6}$/i.test(accent || ""), ac = hex ? accent : pa;
+  const n = parseInt(ac.slice(1), 16), lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  pv.style.setProperty("--cp-ink", pt); pv.style.setProperty("--cp-card", pc); pv.style.setProperty("--cp-ac", ac); pv.style.setProperty("--cp-on", lum > .6 ? "#1C0A12" : "#fff");
+  const photo = /^data:image\/(?:jpeg|png|webp);base64,/.test(bg), dm = bgDim + "%";
+  pv.style.background = photo ? `linear-gradient(color-mix(in srgb, ${pb} ${dm}, transparent), color-mix(in srgb, ${pb} ${dm}, transparent)), url("${bg}") center/cover no-repeat, ${pb}` : `radial-gradient(circle at 50% -10%, color-mix(in srgb, ${ac} 26%, transparent), transparent 62%), ${pb}`;
+  const nm = $("#name") ? $("#name").value.trim() : "", sb = $("#sub") ? $("#sub").value.trim() : "";
+  $("#cpName").textContent = nm || "Your name"; $("#cpSub").textContent = sb || "Your headline";
+  $("#cpAv").textContent = (nm[0] || "A").toUpperCase();
+}
+function setColorsOpen(open) {
+  const body = $("#colorsBody"), btn = $("#colorsToggle"), sm = $("#colorsSum"); if (!body || !btn) return;
+  body.hidden = !open; if (sm) sm.hidden = open;
+  btn.setAttribute("aria-expanded", open); btn.textContent = open ? "Minimize" : "Expand";
+  try { localStorage.tn_colors_open = open ? "1" : "0"; } catch {}
 }
 function communityHTML() {
   if (!SCHEMA.community || !communities.length) return "";
@@ -112,6 +173,26 @@ function categoryHTML() {
   return `<section class="form-section"><h2>Categories</h2><p>Tap a category to fill in its details. Visitors can switch between Student, Gamer and Athlete on your profile. The one you tap last opens first.</p>
     <div class="pick" role="radiogroup" aria-label="Profile category">${CATS.map(([v, n]) => `<button type="button" class="pk" role="radio" aria-checked="${v === category}" data-cat-pick="${v}">${n}</button>`).join("")}</div></section>`;
 }
+function ensureBgCss() {
+  if (document.getElementById("tnBgCss")) return;
+  const st = document.createElement("style"); st.id = "tnBgCss";
+  st.textContent = "body.has-bg{isolation:isolate}body.has-bg::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(var(--bg-ov,0,0,0),var(--bg-dim,.45)),rgba(var(--bg-ov,0,0,0),var(--bg-dim,.45))),var(--user-bg) center/cover no-repeat}"
+    + "body.has-bg .form-section{background:rgba(14,14,17,.82)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}body.has-bg .editor-heading,body.has-bg .pv-meter,body.has-bg .jump{background:rgba(12,12,15,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}body.has-bg .editor-heading{padding:18px 22px;border-radius:22px}"
+    + ".chdr{display:flex;align-items:center;justify-content:space-between;gap:12px}.chdr h2{margin:0}.csum{margin:10px 0 0;font-size:13px}.cgrp{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.chead{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}.chead>div{flex:1;min-width:0}.chead .lbl{margin:0}.chead .hint{margin:2px 0 0}.cnum{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#070708;font:800 13px Figtree,sans-serif}.cprev{margin:14px 0 0;border-radius:20px;overflow:hidden;border:1px solid var(--line)}.cp-in{padding:22px;color:var(--cp-ink)}.cp-av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--cp-ac);color:var(--cp-on);font:800 20px Figtree,sans-serif;margin-bottom:10px}.cp-n{display:block;font:800 22px Figtree,sans-serif;letter-spacing:-.03em;color:var(--cp-ink)}.cp-s{display:block;margin-top:2px;font-size:13px;color:color-mix(in srgb,var(--cp-ink) 64%,transparent)}.cp-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.cp-btn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:50px;background:var(--cp-ac);color:var(--cp-on);font:700 13px Figtree,sans-serif}.cp-btn.sm{min-height:30px;padding:0 12px;font-size:12px}.cp-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:50px;border:1px solid color-mix(in srgb,var(--cp-ink) 22%,transparent);color:var(--cp-ink);font-size:13px}.cp-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--cp-ink) 18%,transparent);background:color-mix(in srgb,var(--cp-card) 80%,transparent);font:700 14px Figtree,sans-serif;color:var(--cp-ink)}.cp-card small{display:block;font-weight:400;font-size:12px;color:color-mix(in srgb,var(--cp-ink) 64%,transparent)}.ccur{flex:none;max-width:45%;padding:4px 12px;border-radius:50px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--silver);text-align:right;overflow-wrap:anywhere}";
+  document.head.appendChild(st);
+}
+function applyBg() {
+  ensureBgCss();
+  const ok = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(bg), b = document.body;
+  b.classList.toggle("has-bg", ok);
+  if (ok) { b.style.setProperty("--user-bg", `url("${bg}")`); b.style.setProperty("--bg-dim", (bgDim / 100).toFixed(2)); }
+  else { b.style.removeProperty("--user-bg"); b.style.removeProperty("--bg-dim"); }
+  const p = $("#bgPrev"), r = $("#bgRm"), v = $("#bgDimV");
+  if (p) { p.hidden = !ok; if (ok) p.src = bg; }
+  if (r) r.hidden = !ok;
+  if (v) v.textContent = bgDim;
+  colorSum();
+}
 function markCat() {
   $$("[data-cat-pick]").forEach(b => b.setAttribute("aria-checked", b.dataset.catPick === category));
   $$("[data-sec][data-cat]").forEach(s => { s.hidden = s.dataset.cat !== category; });
@@ -122,12 +203,12 @@ function markPick() {
   $$("[data-ac]").forEach(b => b.setAttribute("aria-checked", b.dataset.ac.toLowerCase() === cur));
   const c = $("#accCustom");
   if (c) { if (/^#[0-9a-f]{6}$/i.test(accent)) c.value = accent; c.parentElement.setAttribute("aria-checked", !!cur && !pre.includes(cur)); }
+  colorSum();
 }
 function spotHint() {
-  const i = $("[data-spot]"), h = $("[data-spothint]"); if (!i || !h) return;
-  const v = i.value.trim();
-  if (!v || SPOT.test(v)) { h.textContent = "Paste a Spotify song, album or playlist link. Visitors can play it right on your profile."; h.style.color = ""; }
-  else { h.textContent = "This doesn't look like a Spotify link. It should start with https://open.spotify.com/"; h.style.color = "#B3261E"; }
+  const h = $("[data-spothint]"); if (!h) return;
+  const bad = $$("[data-spot]").some(i => i.value.trim() && !SPOT.test(i.value.trim()));
+  h.textContent = bad ? "One link doesn't look like Spotify. It should start with https://open.spotify.com/" : "Paste Spotify links to songs, albums, playlists or an artist. For a top 5, add 5 song links or one playlist. Visitors can play them right on your profile."; h.style.color = bad ? "#B3261E" : "";
 }
 async function loadCommunities() {
   if (!window.sb || !SCHEMA.community) return;
@@ -190,7 +271,7 @@ function collect() {
     if (s.k === "kv") d = s.labels.map((l, j) => [l, $(`[data-kv="${j}"]`, el).value.trim()]);
     else if (s.k === "chips") d = $("[data-chips]", el).value.split(",").map(x => x.trim()).filter(Boolean);
     else if (s.k === "gal") d = $$("img", el).map(x => x.src);
-    else if (s.k === "spotify") { const v = $("[data-spot]", el).value.trim(); d = SPOT.test(v) ? [v] : []; }
+    else if (s.k === "spotify") d = $$("[data-spot]", el).map(i => i.value.trim()).filter(v => SPOT.test(v)).slice(0, SPOTMAX);
     else if (s.k === "qr") d = $$(".erow", el).map(r => $$("[data-f]", r).map(x => x.value.trim())).filter(f => f[1]).slice(0, 3).map(f => [f[0] || "QR code", /^https?:\/\//i.test(f[1]) ? f[1] : "https://" + f[1]]);
     else if (s.k === "audio") d = $$(".audrow", el).slice(0, 2).map(r => [$("[data-t]", r).value.trim() || "Audio", r.dataset.url]);
     else if (s.k === "video" || s.k === "cta") d = $$(".erow", el).map(r => $$("[data-f]", r).map(x => x.value.trim())).filter(f => f[1]).slice(0, s.k === "cta" ? 1 : 4).map(f => [f[0] || (s.k === "cta" ? "Open link" : "Video"), /^https?:\/\//i.test(f[1]) ? f[1] : "https://" + f[1]]);
@@ -202,7 +283,7 @@ function collect() {
     return [s.i, s.t, s.k, d, !$("[data-show]", el).checked ? 1 : 0, s.cat || ""];
   });
   return {name:g("name") || "Your name", sub:g("sub"), loc:g("loc"), phone, email, links, quick, photo,
-          slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || ""), tools: saved.tools || {}};
+          slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, bg, bgDim, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || ""), tools: saved.tools || {}};
 }
 
 
@@ -215,7 +296,7 @@ async function loadRemote() {
   remote.signedIn = true; remote.userId = session.user.id; remote.email = session.user.email || "";
   const { data } = await sb.from("profiles").select("id,slug,published,data").eq("owner_id", remote.userId).eq("type", type).maybeSingle();
   if (data) {
-    saved = data.data || {}; photo = saved.photo || ""; L = saved.links || {}; theme = saved.theme || ""; accent = saved.accent || ""; category = saved.category || "student";
+    saved = data.data || {}; photo = saved.photo || ""; L = saved.links || {}; theme = saved.theme || ""; accent = saved.accent || ""; category = saved.category || "student"; bg = typeof saved.bg === "string" ? saved.bg : ""; bgDim = dimOf(saved.bgDim);
     remote.profileId = data.id; remote.slug = data.slug || ""; remote.published = data.published;
   }
   const c = await sb.from("cards").select("public_id,profile_id,paid_until,plan");
@@ -264,11 +345,13 @@ async function boot() {
       if (!owned.includes(type)) { location.replace(owned.length ? "editor.html?type=" + owned[0] : "activate.html"); return; }
     }
   }
-  build(); markPick(); markCat(); showLink(); showAcct();
+  build(); markPick(); markCat(); applyBg(); showLink(); showAcct();
 }
 
 function status(m, err) { const s = $("#status"); s.textContent = m; s.className = err ? "err" : ""; }
+let dirty = false;
 async function save() {
+  dirty = false;
   const data = collect();
   let localOk = true;
   try { localStorage.setItem(KEY(type), JSON.stringify(data)); } catch { localOk = false; }
@@ -277,7 +360,9 @@ async function save() {
     status("Storage is full. Remove a few photos and try again.", true); return false;
   }
   const slug = ($("#slug") ? $("#slug").value.trim().toLowerCase() : "");
-  const published = !!($("#pub") && $("#pub").checked);
+  let published = !!($("#pub") && $("#pub").checked), planOff = false;
+  const ends = remote.subs[type];
+  if (published && !(ends && ends > new Date())) { published = false; planOff = true; if ($("#pub")) $("#pub").checked = false; }
   if (slug && !/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) { status("Link name: 3 to 30 letters, numbers or dashes.", true); return false; }
   if (published && !slug) { status("Choose a link name to make your profile public.", true); return false; }
   const { data: row, error } = await sb.from("profiles")
@@ -288,25 +373,35 @@ async function save() {
     return false;
   }
   remote.profileId = row.id;
-  if ($("#assign") && $("#assign").checked && remote.cards.length) {
-    const r = await sb.from("cards").update({ profile_id: row.id }).eq("owner_id", remote.userId);
-    if (!r.error) remote.cards = remote.cards.map(c => ({ ...c, profile_id: row.id }));
+  if ($("#assign") && remote.cards.length) {
+    if ($("#assign").checked) {
+      const r = await sb.from("cards").update({ profile_id: row.id }).eq("owner_id", remote.userId);
+      if (!r.error) remote.cards = remote.cards.map(c => ({ ...c, profile_id: row.id }));
+    } else if (remote.cards.some(c => c.profile_id === row.id)) {
+      const r = await sb.from("cards").update({ profile_id: null }).eq("owner_id", remote.userId).eq("profile_id", row.id);
+      if (!r.error) remote.cards = remote.cards.map(c => c.profile_id === row.id ? { ...c, profile_id: null } : c);
+    }
   }
+  remote.published = published;
+  if (planOff) { status("Saved, but still private. Renew your plan to make it public.", true); return true; }
   status("All changes saved online"); return true;
 }
 let timer;
-const queue = () => { status("Saving…"); clearTimeout(timer); timer = setTimeout(save, 400); };
+const queue = () => { dirty = true; status("Saving…"); clearTimeout(timer); timer = setTimeout(save, 400); };
 
 const form = $("#form");
 boot();
 form.addEventListener("input", e => {
   if (e.target.id === "slug") showLink();
   if (e.target.id === "accCustom") { accent = e.target.value; markPick(); }
+  if (e.target.id === "name" || e.target.id === "sub") colorPrev();
+  if (e.target.id === "bgDim") { bgDim = dimOf(e.target.value); applyBg(); }
   if (e.target.matches("[data-spot]")) spotHint();
   queue();
 });
 form.addEventListener("click", e => {
   const add = e.target.closest("[data-add]"), rm = e.target.closest(".rm");
+  if (e.target.closest("#colorsToggle")) setColorsOpen($("#colorsBody").hidden);
   const th = e.target.closest("[data-th]"), ac = e.target.closest("[data-ac]");
   const cp = e.target.closest("[data-cat-pick]");
   if (cp) { category = cp.dataset.catPick; markCat(); queue(); }
@@ -314,6 +409,12 @@ form.addEventListener("click", e => {
   if (ac) { accent = ac.dataset.ac; markPick(); queue(); }
   const LIM = {qr:3, featured:3, video:4, cta:1}, addK = add ? SCHEMA.sections[add.dataset.add].k : "";
   if (add && LIM[addK] && $$(".erow", add.closest("section")).length >= LIM[addK]) { status("You can add up to " + LIM[addK] + " here.", true); return; }
+  const sa = e.target.closest("[data-addspot]");
+  if (sa) {
+    const box = $("[data-spotbox]", sa.closest("section"));
+    if ($$("[data-spot]", box).length >= SPOTMAX) { status("You can add up to " + SPOTMAX + " Spotify links.", true); return; }
+    box.insertAdjacentHTML("beforeend", spotRow("")); $$("[data-spot]", box).pop().focus();
+  }
   const mv = e.target.closest(".mv");
   if (mv) { const r = mv.closest(".erow"), p = r.previousElementSibling; if (p) { r.parentElement.insertBefore(r, p); queue(); } }
   if (add) { const s = SCHEMA.sections[add.dataset.add]; $("[data-rows]", add.closest("section")).insertAdjacentHTML("beforeend", row(s.k, s.a)); $("[data-rows] .erow:last-child input", add.closest("section")).focus(); }
@@ -325,6 +426,7 @@ form.addEventListener("click", e => {
     }
     r.remove(); queue();
   }
+  if (e.target.id === "bgRm") { bg = ""; applyBg(); queue(); }
   if (e.target.id === "pRm") { photo = ""; $("#pPrev").hidden = true; $("#pPh").hidden = false; queue(); }
 });
 form.addEventListener("change", async e => {
@@ -349,13 +451,21 @@ form.addEventListener("change", async e => {
   if (e.target.id === "pIn" && e.target.files[0]) {
     const url = await resize(e.target.files[0], 800, .8);
     if (url) { photo = url; $("#pPrev").src = url; $("#pPrev").hidden = false; $("#pPh").hidden = true; queue(); }
+    else status("Couldn't read that photo. Try a JPG or PNG.", true);
+    e.target.value = "";
+  }
+  if (e.target.id === "bgIn" && e.target.files[0]) {
+    const url = await resize(e.target.files[0], 900, .55);
+    if (url) { bg = url; applyBg(); queue(); }
+    else status("Couldn't read that photo. Try a JPG or PNG.", true);
+    e.target.value = "";
   }
   if (e.target.matches("[data-galin]")) {
     const box = $("[data-gal]", e.target.closest("section"));
     for (const f of [...e.target.files]) {
       if ($$("figure", box).length >= GALMAX) { status("You can add up to " + GALMAX + " photos.", true); break; }
       const url = await resize(f, 500, .75);
-      if (url) box.insertAdjacentHTML("beforeend", thumb(url));
+      if (url) box.insertAdjacentHTML("beforeend", thumb(url)); else status("One photo couldn't be read. Try a JPG or PNG.", true);
     }
     e.target.value = ""; queue();
   }
@@ -368,3 +478,5 @@ $("#clear").onclick = async () => {
     location.reload();
   }
 };
+
+addEventListener("pagehide", () => { if (dirty && $("#name")) save(); });

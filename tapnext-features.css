@@ -22,17 +22,19 @@
 }
 
 /* ===== EXECUTIVE STYLE: black and silver, like your card. Delete from this line down to go back. ===== */
-body.pf.pf{--p:#0B0B0D;--p2:#141417;--p3:#202025;--line:#2C2C33;--ink:#F2F1EC;--dim:#A0A0A9;--ac:#CDCFD6!important;--ac2:#6E717B!important;--on:#0B0B0D!important;--bar:rgba(20,20,23,.92);background:#0B0B0D;color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+/* Silver is only the DEFAULT look. A theme or accent picked in the editor now wins. */
+body.pf.pf:not([data-theme]){--p:#0B0B0D;--p2:#141417;--p3:#202025;--line:#2C2C33;--ink:#F2F1EC;--dim:#A0A0A9;--ac:#CDCFD6;--ac2:#6E717B;--on:#0B0B0D;--bar:rgba(20,20,23,.92);background:#0B0B0D}
+body.pf.pf{color:var(--ink);font-family:Figtree,system-ui,sans-serif}
 .pf.pf h1,.pf.pf .mini-logo,.pf.pf .kv b{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
 .pf.pf .home-link,.pf.pf .switcher{background:none;color:var(--ink);border-color:var(--line)}
-.pf.pf .hero-pf{border-radius:18px;border:1px solid #3A3A42;box-shadow:0 30px 60px #000a}
+.pf.pf .hero-pf{border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:0 30px 60px #000a}
 /* silver sweeps taken from the card design */
-.pf.pf .hero-pf::before{content:"";position:absolute;z-index:1;width:120%;aspect-ratio:1;left:-72%;top:-78%;border:1px solid #CDCFD699;border-radius:50%;box-shadow:0 0 0 14px transparent;outline:1px solid #CDCFD655;outline-offset:14px;pointer-events:none}
+.pf.pf .hero-pf::before{content:"";position:absolute;z-index:1;width:120%;aspect-ratio:1;left:-72%;top:-78%;border:1px solid color-mix(in srgb,var(--ac) 60%,transparent);border-radius:50%;box-shadow:0 0 0 14px transparent;outline:1px solid color-mix(in srgb,var(--ac) 33%,transparent);outline-offset:14px;pointer-events:none}
 .pf.pf .hero-text h1{font-size:40px}
-.pf.pf .sub{color:#E4E5EA}
+.pf.pf .sub{color:var(--ink)}
 .pf.pf .quick:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .pf.pf .quick a{width:auto;border-radius:10px;background:var(--p2)}
-.pf.pf .quick a:hover{background:var(--ink);color:var(--on)}
+.pf.pf .quick a:hover{background:var(--ac);color:var(--on)}
 /* sections read as one clean document */
 .pf.pf .item{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;margin:0}
 .pf.pf .head{padding:20px 4px;font-size:17px}
@@ -41,8 +43,8 @@ body.pf.pf{--p:#0B0B0D;--p2:#141417;--p3:#202025;--line:#2C2C33;--ink:#F2F1EC;--
 .pf.pf .kv{gap:0 24px}
 .pf.pf .kv div,.pf.pf .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
 .pf.pf .kv b{font-size:22px}
-.pf.pf .feat-i{background:linear-gradient(110deg,#24242A,#141417);border:1px solid #45454E;border-radius:14px}
-.pf.pf .save{background:var(--ink);color:var(--on)}
+.pf.pf .feat-i{background:linear-gradient(110deg,var(--p3),var(--p2));border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:14px}
+.pf.pf .save{background:var(--ac);color:var(--on)}
 @media(min-width:900px){.pf.pf .bar{left:auto;right:24px;transform:none;width:340px}}
 @media(max-width:500px){.pf.pf .inner{padding-left:4px}}
 .pf.pf .switcher button.locked{opacity:.55}
@@ -67,16 +69,16 @@ body.pf.pf{--p:#0B0B0D;--p2:#141417;--p3:#202025;--line:#2C2C33;--ink:#F2F1EC;--
 .pf.pf .hero-text .sub{animation-delay:.12s}.pf.pf .hero-text .slide{animation-delay:.22s}
 /* sections */
 .pf.pf .head{transition:padding .25s,color .25s}
-.pf.pf .head:hover{padding-left:14px;color:#fff;background:linear-gradient(90deg,#ffffff0d,transparent)}
+.pf.pf .head:hover{padding-left:14px;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent),transparent)}
 .pf.pf .item.open .ico{color:var(--on);background:var(--ac);border-radius:8px;padding:4px;width:30px;height:30px}
 .pf.pf .item.open .inner{animation:rise .4s ease}
-.pf.pf .chips span{background:linear-gradient(120deg,#2A2A31,#17171B);border-color:#4A4A54}
+.pf.pf .chips span{background:var(--p2);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .pf.pf .gal img{transition:transform .3s}.pf.pf .gal img:hover{transform:scale(1.05)}
 @supports (animation-timeline:view()){.pf.pf .item{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes drift{to{transform:scale(1.08)}}
-@keyframes ring{50%{outline-offset:30px;outline-color:#CDCFD622}}
+@keyframes ring{50%{outline-offset:30px;outline-color:color-mix(in srgb,var(--ac) 13%,transparent)}}
 @media(prefers-reduced-motion:reduce){.pf.pf *,.pf.pf *::before{animation:none!important;transition:none!important}}
 
 /* Personal profile: Student / Gamer / Athlete tabs */
@@ -86,3 +88,9 @@ body.pf.pf{--p:#0B0B0D;--p2:#141417;--p3:#202025;--line:#2C2C33;--ink:#F2F1EC;--
 .cat-tab[aria-selected=true]{background:var(--ac);color:var(--on)}
 .cat-empty{margin:0;padding:14px 4px 18px;font-size:13px;color:var(--dim)}
 .pf.pf .cat-tabs{background:none}
+
+/* Category tabs: solid, outlined and readable over photo backgrounds */
+.pf.pf .cat-tabs{background:var(--p2);border:1px solid color-mix(in srgb,var(--ac) 50%,transparent)}
+.pf.pf .cat-tab{color:var(--ink);opacity:.85}
+.pf.pf .cat-tab[aria-selected=true]{background:var(--ac);color:var(--on);opacity:1}
+.pf.pf .cat-empty{color:color-mix(in srgb,var(--ink) 72%,transparent)}
