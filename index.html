@@ -10,17 +10,77 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/home.css">
+<script>try{if((!sessionStorage.tn_intro||/[?&]intro/.test(location.search))&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("intro-on")}catch(e){}</script>
+<style>
+/* ===== Opening intro: the card, then the hero animation ===== */
+html.intro-on{overflow:hidden}
+html.intro-on .stage,html.intro-on .stage *,html.intro-on .stage *::before,html.intro-on .stage *::after{animation-play-state:paused!important}
+#ov{position:fixed;inset:0;z-index:999;display:grid;place-items:center;overflow:hidden;background:#050506;color:#F2F1EC;transition:opacity .9s ease,visibility .9s}
+#ov.bye{opacity:0;visibility:hidden}
+#ov .glow{position:absolute;width:90vmin;height:90vmin;border-radius:50%;background:radial-gradient(circle,rgba(205,207,214,.22),transparent 62%);animation:ovGlow 6s ease-in-out both}
+#ov .arc{position:absolute;border:1px solid rgba(205,207,214,.35);border-radius:50%;width:120vmin;height:120vmin;animation:ovArc 7s linear both}
+#ov .arc.b{width:150vmin;height:150vmin;border-color:rgba(205,207,214,.18);animation-direction:reverse}
+#ov .brand{position:absolute;top:calc(28px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font:800 22px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em;animation:ovTxt .8s .3s both}
+#ov .brand span{color:#CDCFD6}
+#ov .scene{perspective:1300px;display:grid;place-items:center;margin-top:-6vh}
+#ov .pos{transition:transform 1s cubic-bezier(.65,0,.2,1),opacity .9s}
+#ov.bye .pos{transform:translateY(-16vh) scale(.6);opacity:0}
+#ov .card{--w:min(440px,80vw);position:relative;width:var(--w);aspect-ratio:1.586;transform-style:preserve-3d;animation:ovCard 6.2s cubic-bezier(.45,.05,.25,1) both}
+#ov .face{position:absolute;inset:0;border-radius:calc(var(--w)*.045);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 1px #3a3a42}
+#ov .front{background:linear-gradient(160deg,#222226,#09090b 70%);padding:calc(var(--w)*.075)}
+#ov .front::before,#ov .front::after{content:"";position:absolute;width:150%;aspect-ratio:1;border:1px solid rgba(205,207,214,.55);border-radius:50%;left:-92%;top:-96%}
+#ov .front::after{width:170%;left:-102%;top:-106%;border-color:rgba(205,207,214,.25)}
+#ov .front svg{width:calc(var(--w)*.09);fill:none;stroke:#CDCFD6;stroke-width:2;stroke-linecap:round}
+#ov .front b{display:block;margin-top:calc(var(--w)*.09);font:800 calc(var(--w)*.1)/1.05 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em}
+#ov .front small{position:absolute;left:calc(var(--w)*.075);bottom:calc(var(--w)*.06);font-size:calc(var(--w)*.03);color:#8B8B94}
+#ov .back{transform:rotateY(180deg);background:#09090b}#ov .back img{width:100%;height:100%;object-fit:cover;display:block}
+#ov .shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);animation:ovShine 6.2s both}
+#ov .wv{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border:2px solid rgba(205,207,214,.7);border-radius:50%;opacity:0;animation:ovWv 1.6s 5s 2}
+#ov .wv+.wv{animation-delay:5.4s}
+#ov .txt{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom,0px));text-align:center}
+#ov .txt h2{font:800 clamp(30px,6vw,64px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.055em}
+#ov .txt h2 span{display:inline-block;animation:ovTxt .8s both}#ov .txt h2 span:nth-child(1){animation-delay:1.4s}#ov .txt h2 span:nth-child(2){animation-delay:2.5s;color:#CDCFD6}
+#ov .txt p{margin-top:14px;font:500 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#8B8B94;animation:ovTxt .8s 3.8s both}
+#osk{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(18px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#F2F1EC;display:grid;place-items:center;cursor:pointer;z-index:2}
+#osk:hover{border-color:#fff;background:rgba(255,255,255,.12)}#osk svg{width:18px;height:18px}
+@keyframes ovGlow{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:.8;transform:scale(1.1)}}
+@keyframes ovArc{from{opacity:0;transform:rotate(0)}15%{opacity:1}to{opacity:1;transform:rotate(60deg)}}
+@keyframes ovTxt{from{opacity:0;transform:translateY(18px)}}
+@keyframes ovShine{0%,22%{transform:translateX(-120%)}38%{transform:translateX(120%)}60%,100%{transform:translateX(-120%)}78%{transform:translateX(-120%)}}
+@keyframes ovWv{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(8)}}
+@keyframes ovCard{
+0%{opacity:0;transform:translate3d(0,140px,-500px) rotateX(70deg) rotateY(-35deg) scale(.6)}
+16%{opacity:1;transform:translate3d(0,0,0) rotateX(10deg) rotateY(-20deg) scale(1)}
+34%{transform:rotateX(4deg) rotateY(18deg)}
+46%{transform:rotateX(0) rotateY(0)}
+62%{transform:rotateX(0) rotateY(180deg)}
+74%{transform:rotateX(0) rotateY(180deg)}
+90%{transform:rotateX(0) rotateY(360deg)}
+100%{opacity:1;transform:rotateX(0) rotateY(360deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#ov{display:none}}
+</style>
 </head>
 <body>
+<div id="ov" aria-hidden="true">
+  <i class="glow"></i><i class="arc"></i><i class="arc b"></i>
+  <div class="brand">Tap<span>Next.</span></div>
+  <div class="scene"><div class="pos"><div class="card">
+    <div class="face front"><svg viewBox="0 0 24 24"><path d="M9 7.5a6 6 0 0 1 0 9M13 5a10 10 0 0 1 0 14M17 2.5a14 14 0 0 1 0 19"/></svg><b>Tap to open<br>your profile</b><small>tapnext-sigma.vercel.app</small><i class="shine"></i></div>
+    <div class="face back"><img src="assets/img/card-back.webp" alt="" width="1100" height="694"></div>
+  </div><i class="wv"></i><i class="wv"></i></div></div>
+  <div class="txt"><h2><span>One tap.</span> <span>Your whole profile.</span></h2><p>NFC digital profile · Made in the Philippines</p></div>
+  <button type="button" id="osk" aria-label="Skip intro" title="Skip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button>
+</div>
+
 <header class="nav"><div class="w"><a href="index.html" class="logo">Tap<span>Next.</span></a>
 <button class="burger" id="bg" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="links" id="lk"><a href="#how">How it works</a><a href="#try">Try it</a><a href="#card">The card</a><a href="#pricing">Pricing</a><a href="story.html">Our story</a><a class="btn" data-cta href="activate.html">Activate your card</a></nav></div></header>
+<nav class="links" id="lk"><a href="#how">How it works</a><a href="#try">Profile preview</a><a href="#card">The card</a><a href="#pricing">Pricing</a><a href="tutorial.html">Tutorial</a><a class="btn" data-cta href="activate.html">Activate your card</a></nav></div></header>
 <main>
 <div class="w hero">
   <p class="mono">NFC digital profile · Made in the Philippines</p>
   <h1>One tap.<br>Your whole <span class="o">profile.</span></h1>
   <div class="hrow"><p>Tap the card on any phone and your links, payments and story open instantly. No app. Edit anytime, never reprint.</p>
-  <div class="cta"><a class="btn" data-cta href="activate.html">Activate your card</a><a class="btn o" href="#try">Try a live profile</a></div></div>
+  <div class="cta"><a class="btn" data-cta href="activate.html">Activate your card</a><a class="btn o" href="#try">Preview a profile</a></div></div>
   <div class="stage" aria-hidden="true">
     <div class="tc face"><svg class="nfc" viewBox="0 0 24 24"><path d="M9 7.5a6 6 0 0 1 0 9M13 5a10 10 0 0 1 0 14M17 2.5a14 14 0 0 1 0 19"/></svg><b>Tap to open<br>your profile</b><small>tapnext-sigma.vercel.app</small></div>
     <div class="ph-w"><i class="ring"></i><i class="ring"></i><div class="ph"><div class="lk">9:41<small>Wednesday</small></div>
@@ -40,7 +100,7 @@
 </div></section>
 
 <section id="try" style="padding-top:0"><div class="w demo">
-  <div><p class="mono">02 — Try it</p><h2 style="margin-top:14px">A real profile. Play with it.</h2>
+  <div><p class="mono">02 — Profile preview</p><h2 style="margin-top:14px">A real profile. Make it yours.</h2>
     <p class="s">Switch themes, or flip to Professional for a work layout. Tap the name on the phone to rename it. Nothing is saved.</p>
     <div class="th" role="group" aria-label="Theme"><button aria-pressed="true" data-t="black">Black</button><button aria-pressed="false" data-t="white">White</button><button aria-pressed="false" data-t="cobalt">Cobalt</button><button aria-pressed="false" data-t="pro">Professional</button></div>
     <p class="mono hint">↳ Tap the name to edit</p></div>
@@ -105,5 +165,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="assets/js/home.js" defer></script>
+<script>
+(function(){var r=document.documentElement,o=document.getElementById("ov");if(!o)return;
+if(!r.classList.contains("intro-on")){o.remove();return}
+var d=false;
+function done(){if(d)return;d=true;try{sessionStorage.tn_intro="1"}catch(e){}
+ r.classList.remove("intro-on");window.scrollTo(0,0);o.classList.add("bye");setTimeout(function(){o.remove()},1000)}
+o.querySelector(".card").addEventListener("animationend",function(e){if(e.animationName==="ovCard")setTimeout(done,600)});
+document.getElementById("osk").onclick=done;
+addEventListener("keydown",function(e){if(e.key==="Escape")done()});
+setTimeout(done,9500);
+window.scrollTo(0,0)})();
+</script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+TAPNEXT TUTORIAL VOICEOVER SCRIPT
+Paste each line into your voice tool, pick your voice, and export one audio file per scene.
+Speak it warm and upbeat, like you're excited to help a friend.
+Name the files 1.mp3 to 8.mp3 and put them in a folder called vo/ next to tutorial.html.
+The video plays them automatically and waits for each line to finish.
+
+1.mp3
+Hey there! Welcome to TapNext. Let's get your card up and running in just a minute. First, open our website and tap Activate your card.
+
+2.mp3
+Awesome! Now create your account. Use Google, or your email. It's totally free.
+
+3.mp3
+Next, grab the code from your parcel and type it in. Then pick Personal or Professional. Your first card even comes with a free trial!
+
+4.mp3
+Already linked a card before? No problem! Just log in with your card code and password, and you'll jump straight to your profile editor.
+
+5.mp3
+Now the fun part! Add your photo, your links, and your payment details. And you can edit your profile any time, as long as your subscription is active.
+
+6.mp3
+Ready to share? Just unlock your phone and tap the card on the back. Boom! Your profile opens instantly, no app needed.
+
+7.mp3
+No NFC on your phone? Don't worry! Just scan the QR code on the back with your camera, and it opens the very same profile.
+
+8.mp3
+That's it! Edit any time, and never reprint your card. Activate your TapNext card today!
+
