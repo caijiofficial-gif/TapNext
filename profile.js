@@ -182,7 +182,7 @@ function render(keep){
   const secs = d.sections.filter(s=>s[4]!==1 && hasData(s[2],s[3]));
   // Personal: Student, Gamer and Athlete tabs. The owner previewing sees all three; visitors only see tabs that have something in them.
   const personal = type==="personal";
-  const shown = !personal ? [] : (U ? Object.keys(CATL).filter(c=>secs.some(s=>catOf(s)===c)) : Object.keys(CATL));
+  const shown = !personal ? [] : (U ? Object.keys(CATL).filter(c=>secs.some(s=>catOf(s)===c) || (d.tools && d.tools[c] && d.tools[c].show)) : Object.keys(CATL));
   if(personal && (!cat || !shown.includes(cat))) cat = shown.includes(d.category) ? d.category : (shown[0]||"");
   document.body.dataset.cat = personal ? cat : "";
   $("name").textContent = d.name; $("sub").textContent = [personal && cat ? CATL[cat] : "", d.sub||""].filter(Boolean).join(" · "); $("loc").textContent = d.loc||"";
@@ -194,7 +194,7 @@ function render(keep){
   // the open category's own sections first, then the sections every category shares
   const own = personal ? body0.filter(s=>catOf(s)===cat) : [], common = personal ? body0.filter(s=>!catOf(s)) : body0;
   const rest = personal ? own.concat(common) : body0;
-  const tabsHTML = personal && shown.length>1 ? `<div class="cat-tabs" role="tablist" aria-label="Profile category">${shown.map(c=>`<button type="button" role="tab" class="cat-tab" data-cat="${c}" aria-selected="${c===cat}">${CATL[c]}</button>`).join("")}</div>${own.length?"":`<p class="cat-empty">No ${CATL[cat].toLowerCase()} details yet.</p>`}` : "";
+  const tabsHTML = personal && shown.length>1 ? `<div class="cat-tabs" role="tablist" aria-label="Profile category">${shown.map(c=>`<button type="button" role="tab" class="cat-tab" data-cat="${c}" aria-selected="${c===cat}">${CATL[c]}</button>`).join("")}</div>${own.length||(d.tools&&d.tools[cat]&&d.tools[cat].show)?"":`<p class="cat-empty">No ${CATL[cat].toLowerCase()} details yet.</p>`}` : "";
   const ctaHTML = secs.filter(s=>s[2]==="cta").map(s=>s[3].filter(x=>okUrl(x[1])).map(([t,u],n)=>`<a class="cta-btn${s[0]==="file"?" alt":""}" href="${esc(u)}" target="_blank" rel="noopener">${svg(s[0])}<span>${esc(t)}</span></a>`).join("")).join("");
   const featHTML = feat ? `<div class="featured">${feat[3].slice(0,3).map(([t,dt])=>`<div class="feat-i"><span class="ico">${svg("star")}</span><div><b>${esc(t)}</b>${dt?`<small>${esc(dt)}</small>`:""}</div></div>`).join("")}</div>` : "";
   $("acc").innerHTML = featHTML + (ctaHTML ? `<div class="ctas">${ctaHTML}</div>` : "") + tabsHTML + rest.map(([ic,title,kind,data],n)=>`
@@ -203,6 +203,7 @@ function render(keep){
       <div class="body"><div><div class="inner">${body(kind,data)}</div></div></div>
     </div>`).join("");
   $("toggleAll").hidden = !rest.length;
+  if(personal && cat) addTools();
   $("editBar").hidden = !!U; $("editBar").href = "editor.html?type=" + type;
   const empty = !secs.length && !(d.slides||[]).length && !q.length;
   $("emptyNote").hidden = !(!U && !cur.sample && empty);
@@ -210,6 +211,44 @@ function render(keep){
   if(!keep) slideIdx = 0;
   showSlide(); syncToggle();
   if(!keep) showCommunity(d);
+}
+// Work tools. The owner gets the interactive tools plus a switch to share today's progress; visitors only see what the owner chose to share.
+const norm=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+const isOn=c=>!!(cur.d.tools&&cur.d.tools[c]&&cur.d.tools[c].show);
+let tTimer=0;
+async function pushTools(c,say){
+  try{
+    if(!window.sb){ toast("Sign in to share publicly"); return false; }
+    const {data:{session}}=await sb.auth.getSession(); if(!session){ toast("Sign in to share publicly"); return false; }
+    const {data:row}=await sb.from("profiles").select("id,data").eq("owner_id",session.user.id).eq("type","personal").maybeSingle();
+    if(!row){ toast("Save your profile in the editor first"); return false; }
+    const d=row.data||{}; d.tools=d.tools||{}; const on=isOn(c);
+    d.tools[c]=on?{show:true,...TNTools.snapshot(c)}:{...(d.tools[c]||{}),show:false};
+    const {error}=await sb.from("profiles").update({data:d}).eq("id",row.id); if(error) throw error;
+    cur.d.tools=d.tools; if(say) toast(on?"Shared on your public profile":"Hidden from your public profile"); return true;
+  }catch(e){ toast("Couldn't update. Check your connection and plan."); return false; }
+}
+function addTools(){
+  if(!window.TNTools) return;
+  const d=cur.d, t=d.tools&&d.tools[cat];
+  if(U && !(t&&t.show)) return;                       // visitors: only when the owner shares it
+  const acc=$("acc"), it=document.createElement("div"); it.className="item open";
+  it.innerHTML=`<button class="head" aria-expanded="true"><span class="ico">${svg("chart")}</span>${U?"Today":CATL[cat]+" work tools"}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="body"><div><div class="inner"></div></div></div>`;
+  const a=acc.querySelector(".cat-empty")||acc.querySelector(".cat-tabs");
+  if(a) a.after(it); else acc.prepend(it);
+  const inner=it.querySelector(".inner");
+  if(U){ TNTools.view(inner,cat,t); return; }
+  TNTools.mount(inner,cat);
+  const extra={student:"your focus sessions",gamer:"your play log",athlete:"your workout log"}[cat], box=document.createElement("label");
+  box.className="tn-share"; box.innerHTML=`<input type="checkbox" ${isOn(cat)?"checked":""}><span>Show on my public profile<small>Visitors see today's tasks and ${extra}. They never see your uploads or the AI Reviewer.</small></span>`;
+  inner.appendChild(box);
+  const mine=cat;
+  box.querySelector("input").onchange=async e=>{
+    d.tools=d.tools||{}; d.tools[mine]={...(d.tools[mine]||{}),show:e.target.checked};
+    if(!(await pushTools(mine,true))){ d.tools[mine].show=!e.target.checked; e.target.checked=!e.target.checked; }
+  };
+  // keep the shared copy fresh while sharing is on
+  TNTools.onChange=()=>{ if(!isOn(mine)) return; const {show,...old}=(cur.d.tools[mine]||{}); if(norm(old)===norm(TNTools.snapshot(mine))) return; clearTimeout(tTimer); tTimer=setTimeout(()=>pushTools(mine,false),1500); };
 }
 function showSlide(){
   const s = cur.d.slides||[];

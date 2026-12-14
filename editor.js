@@ -202,7 +202,7 @@ function collect() {
     return [s.i, s.t, s.k, d, !$("[data-show]", el).checked ? 1 : 0, s.cat || ""];
   });
   return {name:g("name") || "Your name", sub:g("sub"), loc:g("loc"), phone, email, links, quick, photo,
-          slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || "")};
+          slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || ""), tools: saved.tools || {}};
 }
 
 

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>My tools | TapNext</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.editor-container{padding-bottom:90px}
+.meter{height:6px;border-radius:6px;background:var(--sf2);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#6E717B,var(--silver));transition:width .35s}
+.tasks,.logs{list-style:none;padding:0;display:grid;gap:8px;margin:14px 0}
+.tasks li,.logs li{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sf2);color:var(--ink);font-size:15px}
+.tasks li label{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.tasks input[type=checkbox]{width:20px;height:20px;flex:none}
+.tasks li.done label span{text-decoration:line-through;color:var(--muted)}
+.logs li span{flex:1;min-width:0;overflow-wrap:anywhere}.logs li small{display:block;color:var(--muted);font-size:12px}
+.tasks .rm,.logs .rm{width:36px;height:36px;flex:none}
+.empty{margin:14px 0;font-size:14px;color:var(--muted)}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-width:0}.addrow .btn-sm{flex:none;min-height:50px}
+.sug{margin-top:12px}
+.clock{font:800 clamp(52px,14vw,84px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.05em;color:var(--ink);margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btnrow .primary-btn,.btnrow .ghost-btn{width:auto;flex:1;min-width:120px}
+.outs{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 20px}
+.outs li{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sf2);font-size:14px;font-weight:600;color:var(--ink)}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--muted)}.stat b{color:var(--ink);font-family:'Bricolage Grotesque',sans-serif;font-size:20px;letter-spacing:-.03em;margin-right:4px}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:520px){.outs,.two-in{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="logo">Tap<span>Next.</span></a>
+  <div class="nav-actions"><a href="editor.html?type=personal" class="back-link">Back to editor</a></div>
+</nav>
+<main class="editor-container">
+  <div class="editor-heading">
+    <h1>My tools</h1>
+    <p>Private helpers for your day. They stay on this device and never show on your public profile.</p>
+  </div>
+  <div class="auth-tabs" role="tablist" aria-label="Category" id="cats">
+    <button type="button" role="tab" data-c="student">Student</button>
+    <button type="button" role="tab" data-c="gamer">Gamer</button>
+    <button type="button" role="tab" data-c="athlete">Athlete</button>
+  </div>
+
+  <section class="form-section">
+    <h2>Today's tasks</h2>
+    <p class="hint" id="tcount"></p>
+    <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+    <ul class="tasks" id="tlist"></ul>
+    <form class="addrow" id="tform">
+      <input id="tin" maxlength="80" autocomplete="off" aria-label="New task">
+      <button type="submit" class="btn-sm">Add task</button>
+    </form>
+    <div class="pick sug" id="tsug"></div>
+  </section>
+
+  <div id="tool"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => d.toLocaleDateString("en-CA");
+const today = () => fmt(new Date());
+let S = { cat: "student", tasks: {}, hist: {}, logs: {}, pomo: {} };
+try { S = { ...S, ...JSON.parse(localStorage.tn_tools || "{}") }; } catch (e) {}
+const save = () => { try { localStorage.tn_tools = JSON.stringify(S); } catch (e) {} };
+
+const CAT = {
+  student: { hold: "e.g. Read chapter 3 notes", sug: ["Read lesson notes", "Finish assignment", "Review flashcards", "Prepare for quiz"] },
+  gamer:   { hold: "e.g. Ranked match with the squad", sug: ["Play ranked matches", "Practice aim and mechanics", "Review a gameplay clip", "Join a team scrim"] },
+  athlete: { hold: "e.g. Interval run, 5 km", sug: ["Warm up and stretch", "Main workout", "Drink 2 liters of water", "Cool down and rest"] }
+};
+const hc = location.hash.slice(1); if (CAT[hc]) S.cat = hc;
+if (!CAT[S.cat]) S.cat = "student";
+const list = c => (S.tasks[c] = (S.tasks[c] || []).filter(t => !t.done || t.on === today()));   // done tasks clear the next day, unfinished ones carry over
+const streak = c => { const h = S.hist[c] || {}; let n = 0, d = new Date(); if (!h[fmt(d)]) d.setDate(d.getDate() - 1); while (h[fmt(d)] > 0) { n++; d.setDate(d.getDate() - 1); } return n; };
+
+function drawTasks() {
+  const c = S.cat, L = list(c), done = L.filter(t => t.done).length, s = streak(c);
+  (S.hist[c] = S.hist[c] || {})[today()] = done;
+  $("#tcount").textContent = L.length ? `${done} of ${L.length} done` + (s ? ` · ${s} day${s > 1 ? "s" : ""} in a row` : "") : "Nothing planned yet. Add your first task for today.";
+  $("#bar").style.width = (L.length ? done / L.length * 100 : 0) + "%";
+  $("#tlist").innerHTML = L.map((t, i) => `<li class="${t.done ? "done" : ""}"><label><input type="checkbox" data-i="${i}" ${t.done ? "checked" : ""}><span>${esc(t.t)}</span></label><button type="button" class="rm" data-del="${i}" aria-label="Delete task">×</button></li>`).join("");
+  $("#tin").placeholder = CAT[c].hold;
+  $("#tsug").innerHTML = CAT[c].sug.filter(x => !L.some(t => t.t === x)).map(x => `<button type="button" class="pk" data-sug="${esc(x)}">${esc(x)}</button>`).join("");
+  save();
+}
+$("#tform").onsubmit = e => { e.preventDefault(); const v = $("#tin").value.trim(); if (!v) return; list(S.cat).push({ t: v, done: false }); $("#tin").value = ""; drawTasks(); };
+$("#tlist").onchange = e => { const i = e.target.dataset.i; if (i == null) return; const t = list(S.cat)[i]; t.done = e.target.checked; t.on = t.done ? today() : null; drawTasks(); };
+$("#tlist").onclick = e => { const b = e.target.closest("[data-del]"); if (b) { list(S.cat).splice(+b.dataset.del, 1); drawTasks(); } };
+$("#tsug").onclick = e => { const b = e.target.closest("[data-sug]"); if (b) { list(S.cat).push({ t: b.dataset.sug, done: false }); drawTasks(); } };
+
+// ---- timers (kept running if you switch tabs) ----
+const P = { mode: 25, left: 1500, run: false, end: 0 }, G = { run: false, start: 0 };
+const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const hms = s => Math.floor(s / 3600) + ":" + mmss(s % 3600);
+const logs = k => (S.logs[k] = (S.logs[k] || []).filter(x => x.d === today()));
+setInterval(() => {
+  if (P.run) { P.left = Math.max(0, Math.round((P.end - Date.now()) / 1000)); if (!P.left) { P.run = false; if (P.mode === 25) { S.pomo[today()] = (S.pomo[today()] || 0) + 1; save(); } drawTool(); } }
+  const c = $("#clock"); if (!c) return;
+  if (S.cat === "student") c.textContent = mmss(P.left);
+  if (S.cat === "gamer") c.textContent = hms(G.run ? Math.floor((Date.now() - G.start) / 1000) : 0);
+}, 500);
+
+const logList = (k, fn) => { const L = logs(k); return L.length ? `<ul class="logs">${L.map((x, i) => `<li><span>${fn(x)}</span><button type="button" class="rm" data-log="${k}:${i}" aria-label="Delete entry">×</button></li>`).join("")}</ul>` : `<p class="empty">No entries yet today.</p>`; };
+
+function drawTool() {
+  const c = S.cat; let h = "";
+  if (c === "student") h = `
+    <section class="form-section"><h2>AI Reviewer</h2>
+      <p>Upload a lesson and turn it into study material.</p>
+      <ul class="outs"><li>Reviewer</li><li>Short summary</li><li>Practice quiz</li><li>Flashcards</li></ul>
+      <a class="primary-btn" href="study.html">Open AI Reviewer</a>
+      <p class="hint">Accepts PDF, PPTX and TXT files up to 15 MB. Requires an active Personal plan.</p></section>
+    <section class="form-section"><h2>Focus timer</h2>
+      <div class="pay-tabs" role="group" aria-label="Timer length">${[25, 5, 15].map(m => `<button type="button" aria-selected="${P.mode === m}" data-mode="${m}">${m === 25 ? "Study 25" : m === 5 ? "Break 5" : "Long break 15"}</button>`).join("")}</div>
+      <div class="clock" id="clock" role="timer">${mmss(P.left)}</div>
+      <div class="btnrow"><button type="button" class="primary-btn" data-a="pstart">${P.run ? "Pause" : "Start"}</button><button type="button" class="ghost-btn" data-a="preset">Reset</button></div>
+      <div class="stat"><span><b>${S.pomo[today()] || 0}</b>focus sessions today</span></div></section>`;
+  if (c === "gamer") { const m = logs("gamer").reduce((a, x) => a + x.m, 0); h = `
+    <section class="form-section"><h2>Play session</h2>
+      <p>Time your session, then save it to today's log.</p>
+      <div class="form-group" style="margin-top:14px"><label for="gname">Game</label><input id="gname" maxlength="40" placeholder="e.g. Valorant"></div>
+      <div class="clock" id="clock" role="timer">${hms(G.run ? Math.floor((Date.now() - G.start) / 1000) : 0)}</div>
+      <div class="btnrow"><button type="button" class="primary-btn" data-a="gtoggle">${G.run ? "Stop and save" : "Start session"}</button></div>
+      <div class="stat"><span><b>${m}</b>minutes played today</span></div>${logList("gamer", x => `${esc(x.t)}<small>${x.m} min</small>`)}</section>`; }
+  if (c === "athlete") h = `
+    <section class="form-section"><h2>Workout log</h2>
+      <p>Record what you did today.</p>
+      <form id="wform" style="margin-top:14px"><div class="two-in"><input id="wex" maxlength="50" placeholder="Exercise, e.g. Squats" aria-label="Exercise"><input id="wdet" maxlength="50" placeholder="e.g. 4 sets x 8 reps" aria-label="Details"></div>
+      <button type="submit" class="btn-sm">Add to log</button></form>
+      ${logList("athlete", x => `${esc(x.t)}<small>${esc(x.n)}</small>`)}</section>`;
+  $("#tool").innerHTML = h;
+}
+$("#tool").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.mode) { P.mode = +b.dataset.mode; P.left = P.mode * 60; P.run = false; }
+  else if (b.dataset.a === "pstart") { P.run = !P.run; if (P.run) P.end = Date.now() + P.left * 1000; }
+  else if (b.dataset.a === "preset") { P.left = P.mode * 60; P.run = false; }
+  else if (b.dataset.a === "gtoggle") {
+    if (!G.run) { G.run = true; G.start = Date.now(); }
+    else { G.run = false; const m = Math.max(1, Math.round((Date.now() - G.start) / 60000)); logs("gamer").push({ d: today(), t: $("#gname").value.trim() || "Play session", m }); save(); }
+  } else if (b.dataset.log) { const [k, i] = b.dataset.log.split(":"); logs(k).splice(+i, 1); save(); }
+  else return;
+  drawTool();
+};
+$("#tool").onsubmit = e => { e.preventDefault(); const t = $("#wex").value.trim(); if (!t) return; logs("athlete").push({ d: today(), t, n: $("#wdet").value.trim() || "No details" }); save(); drawTool(); };
+
+function setCat(c) { S.cat = c; document.querySelectorAll("#cats button").forEach(b => b.setAttribute("aria-selected", b.dataset.c === c)); drawTasks(); drawTool(); }
+$("#cats").onclick = e => { const b = e.target.closest("[data-c]"); if (b) setCat(b.dataset.c); };
+setCat(S.cat);
+</script>
+</body>
+</html>
