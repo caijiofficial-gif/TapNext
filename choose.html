@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>Choose your card type | TapNext</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.editor-container{width:min(720px,calc(100% - 2*var(--gut)));padding:40px 0 60px}
+.editor-heading h1{font-size:clamp(30px,5vw,42px)}
+.type{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:center;padding:22px;margin-bottom:20px;border-radius:24px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.face{display:flex;align-items:flex-end;aspect-ratio:1.586;padding:18px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(150deg,#2A2A31,#0D0D10 65%);font:800 24px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em}
+.professional .face{color:#0B0B0D;background:linear-gradient(150deg,#F6F6F8,#C3C5CE 65%,#A2A5B0)}
+.type h2{font-size:22px;margin-bottom:4px}.type p{font-size:14px;margin-bottom:14px}
+.type .primary-btn{min-height:48px;border-radius:14px}
+.type .renew{display:block;margin-top:10px;text-align:center;font-size:13px;text-decoration:underline}
+@media(max-width:560px){.type{grid-template-columns:1fr;gap:16px}}
+</style>
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a><div class="nav-actions"><a href="activate.html">My account</a></div></nav>
+<main class="editor-container">
+  <div class="editor-heading"><h1>Choose your card type</h1><p>Pick the profile you want to edit.</p></div>
+  <div id="list"></div>
+  <p class="msg" id="msg" role="status">Loading…</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const PLANS = [["personal", "Personal", "Your story, interests and socials.", 30], ["professional", "Professional", "Experience, skills and portfolio.", 15]];
+const say = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg" + (err ? " err" : ""); };
+const fmt = d => d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+async function load() {
+  if (!window.sb) return say("Could not connect. Check your internet and reload.", true);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return location.replace("login.html?next=choose.html");   // log in first
+  const [subs, cards] = await Promise.all([sb.from("subscriptions").select("plan,paid_until"), sb.from("cards").select("public_id").limit(1)]);
+  if (subs.error || cards.error) return say("Couldn't load your plans. Reload to try again.", true);
+  const until = Object.fromEntries(subs.data.filter(s => s.paid_until).map(s => [s.plan, new Date(s.paid_until)]));
+  const hasCard = !!cards.data.length;
+  $("#list").innerHTML = PLANS.map(([p, name, about, days]) => {
+    const d = until[p], on = d && d > new Date();
+    const state = on ? "Active until " + fmt(d) : d ? "Ended " + fmt(d) : "Not activated yet";
+    const act = d ? `<a class="primary-btn" href="editor.html?type=${p}">Open ${name} editor</a>${on ? "" : `<a class="renew" href="subscribe.html?plan=${p}">Renew</a>`}`
+      : hasCard ? `<button type="button" class="primary-btn" data-start="${p}">Activate ${days} days free</button>`
+      : `<a class="primary-btn" href="subscribe.html?plan=${p}">Subscribe</a>`;
+    return `<section class="type ${p}" aria-label="${name}"><div class="face" aria-hidden="true">${name}</div><div><h2>${name}</h2><p>${about} ${state}.</p>${act}</div></section>`;
+  }).join("");
+  say("");
+}
+$("#list").onclick = async e => {
+  const b = e.target.closest("[data-start]"); if (!b) return;
+  b.disabled = true; say("Activating…");
+  const { error } = await sb.rpc("start_trial", { p_plan: b.dataset.start });
+  if (error) { b.disabled = false; return say(error.message, true); }
+  location.href = "editor.html?type=" + b.dataset.start;
+};
+load();
+</script>
+</body>
+</html>

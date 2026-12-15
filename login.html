@@ -27,11 +27,19 @@
 <script>
 const $ = s => document.querySelector(s);
 const n = new URLSearchParams(location.search).get("next") || "";
-const NEXT = /^[\w-]+\.html(\?[\w.\-=&%]*)?$/.test(n) ? n : "editor.html";
+const NEXT = /^[\w-]+\.html(\?[\w.\-=&%]*)?$/.test(n) ? n : "choose.html";
 const say = t => { $("#msg").textContent = t; $("#msg").className = "msg err"; };
 if (!window.sb) say("Could not connect. Check your internet and reload.");
 else {
-  sb.auth.getSession().then(({ data }) => { if (data.session) location.replace(NEXT); });
+  // Always ask for the card code and password first. Only a return from Google skips the form.
+  let fromGoogle = false;
+  try { fromGoogle = sessionStorage.tn_google === "1"; sessionStorage.removeItem("tn_google"); } catch (e) {}
+  $("#go").disabled = true;
+  sb.auth.getSession().then(async ({ data }) => {
+    if (data.session && fromGoogle) return location.replace(NEXT);
+    if (data.session) await sb.auth.signOut({ scope: "local" });
+    $("#go").disabled = false;
+  });
   $("#f").onsubmit = async e => {
     e.preventDefault();
     const code = $("#code").value.trim(), password = $("#pw").value;
@@ -44,6 +52,7 @@ else {
     location.replace(NEXT);
   };
   $("#google").onclick = async () => {
+    try { sessionStorage.tn_google = "1"; } catch (e) {}
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
     if (error) say(error.message);
   };

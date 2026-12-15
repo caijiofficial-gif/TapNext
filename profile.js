@@ -103,7 +103,7 @@ function ownerLink(){
 }
 function hasData(kind,d){
   if(kind==="spotify") return Array.isArray(d) && d.some(x=>spot(x));
-  if(kind==="qr") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
+  if(kind==="qr") return Array.isArray(d) && d.some(x=>okQr(x[1]));
   if(kind==="audio") return Array.isArray(d) && d.some(x=>audOk(x[1]));
   if(kind==="video"||kind==="cta") return Array.isArray(d) && d.some(x=>okUrl(x[1]));
   if(kind==="gal") return Array.isArray(d) ? d.length>0 : d>0;
@@ -114,6 +114,7 @@ function hasData(kind,d){
 // Contact buttons may only open safe link types (blocks javascript: links)
 const safeHref = h => { h=String(h||"").trim(); return /^(https?:\/\/|tel:\+?[\d\s\-().]+$|mailto:[^\s<>"]+$|#$)/i.test(h) ? h : "#"; };
 const okUrl = u => /^https?:\/\//i.test(String(u||""));
+const okQr = u => okUrl(u) || /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(String(u||""));   // a link, or an uploaded QR photo
 const asUrl = u => { u=String(u||"").trim(); return okUrl(u) ? u : /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u) ? "https://"+u : ""; };
 const audOk = u => typeof SUPABASE_URL==="string" && String(u||"").startsWith(SUPABASE_URL+"/storage/v1/object/public/audio/");
 function ytId(u){
@@ -189,7 +190,9 @@ function body(kind,d){
     return id ? `<div class="vid"><b>${esc(t)}</b><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(t)}"></iframe></div></div>`
               : `<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><div><b>${esc(t)}</b><small>Watch video</small></div></a>`; }).join("");
   if(kind==="spotify") return d.slice(0,5).map(spot).filter(Boolean).map(m=>`<div class="spot"><iframe src="https://open.spotify.com/embed/${m.t}/${m.id}" height="${/^(track|episode)$/.test(m.t)?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe></div>`).join("");
-  if(kind==="qr") return `<div class="qrs">${d.filter(x=>okUrl(x[1])).slice(0,3).map(([l,u])=>{const img=qrImg(u);return `<div class="qr">${img?`<img src="${img}" alt="QR code for ${esc(l)}">`:""}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></div>`}).join("")}</div>`;
+  if(kind==="qr") return `<div class="qrs">${d.filter(x=>okQr(x[1])).slice(0,3).map(([l,u])=>{
+    if(!okUrl(u)) return `<div class="qr"><img src="${esc(u)}" alt="QR code for ${esc(l)}" style="image-rendering:auto;max-width:240px"><span>${esc(l)}</span></div>`;
+    const img=qrImg(u);return `<div class="qr">${img?`<img src="${img}" alt="QR code for ${esc(l)}">`:""}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></div>`}).join("")}</div>`;
   if(kind==="kv") return `<div class="kv">${d.filter(x=>x[1]).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
   if(kind==="chips") return `<div class="chips">${d.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   if(kind==="gal") return `<div class="gal">${Array.isArray(d) ? d.map(src=>`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`).join("") : "<div></div>".repeat(d)}</div>`;

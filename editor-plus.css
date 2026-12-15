@@ -65,3 +65,6 @@ body{background-image:radial-gradient(900px 480px at 85% -6%,rgba(205,207,214,.1
 .idp-view{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;border:0;background:rgba(5,5,6,.94);cursor:zoom-out}
 .idp-view img{max-width:100%;max-height:90vh;border-radius:12px}
 @media(max-width:560px){.idp-grid{grid-template-columns:1fr}}
+/* QR photo upload */
+.qr-up{margin-left:8px;cursor:pointer}
+.qr-thumb{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff}

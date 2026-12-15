@@ -217,9 +217,7 @@ async function loadCommunities() {
 }
 function build() {
   $("#title").textContent = `Build your ${NAMES[type].toLowerCase()} profile`;
-  $("#tabs").innerHTML = Object.keys(NAMES).map(t => owned && !owned.includes(t)
-    ? `<a href="subscribe.html?plan=${t}" title="Subscribe to unlock">🔒 ${NAMES[t]}</a>`
-    : `<a href="editor.html?type=${t}" ${t === type ? 'aria-current="page"' : ""}>${NAMES[t]}</a>`).join("");
+  $("#tabs").style.display = "none";   // each editor sticks to one profile type; switch from My account
   $("#form").innerHTML = `
   <section class="form-section"><h2>Photo</h2><p>Shown at the top of your profile. It is resized to fit and saved on this device.</p>
     <div class="photo-edit"><img id="pPrev" alt="Profile photo preview" ${photo ? `src="${esc(photo)}"` : "hidden"}><div class="ph" id="pPh" ${photo ? "hidden" : ""}>?</div>
@@ -272,7 +270,7 @@ function collect() {
     else if (s.k === "chips") d = $("[data-chips]", el).value.split(",").map(x => x.trim()).filter(Boolean);
     else if (s.k === "gal") d = $$("img", el).map(x => x.src);
     else if (s.k === "spotify") d = $$("[data-spot]", el).map(i => i.value.trim()).filter(v => SPOT.test(v)).slice(0, SPOTMAX);
-    else if (s.k === "qr") d = $$(".erow", el).map(r => $$("[data-f]", r).map(x => x.value.trim())).filter(f => f[1]).slice(0, 3).map(f => [f[0] || "QR code", /^https?:\/\//i.test(f[1]) ? f[1] : "https://" + f[1]]);
+    else if (s.k === "qr") d = $$(".erow", el).map(r => $$("[data-f]", r).map(x => x.value.trim())).filter(f => f[1]).slice(0, 3).map(f => [f[0] || "QR code", /^(https?:\/\/|data:image\/jpeg;base64,)/i.test(f[1]) ? f[1] : "https://" + f[1]]);
     else if (s.k === "audio") d = $$(".audrow", el).slice(0, 2).map(r => [$("[data-t]", r).value.trim() || "Audio", r.dataset.url]);
     else if (s.k === "video" || s.k === "cta") d = $$(".erow", el).map(r => $$("[data-f]", r).map(x => x.value.trim())).filter(f => f[1]).slice(0, s.k === "cta" ? 1 : 4).map(f => [f[0] || (s.k === "cta" ? "Open link" : "Video"), /^https?:\/\//i.test(f[1]) ? f[1] : "https://" + f[1]]);
     else d = $$(".erow", el).map(r => {

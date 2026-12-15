@@ -114,3 +114,52 @@
   new MutationObserver(add).observe(form, { childList: true });
   add();
 })();
+
+// Birthday date picker, and "Upload QR photo" (for example a hotspot QR screenshot).
+(() => {
+  const form = document.getElementById("form");
+  if (!form) return;
+  const fire = el => el.dispatchEvent(new Event("input", { bubbles: true }));   // the editor's normal autosave picks it up
+  const pad = n => String(n).padStart(2, "0"), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function birthday() {
+    const old = [...form.querySelectorAll("input[data-kv]:not([type=hidden])")].find(i => i.labels[0] && i.labels[0].textContent.trim() === "Birthday");
+    if (!old) return;
+    const pick = document.createElement("input"), saved = old.value, d = new Date(saved);
+    pick.type = "date"; pick.id = old.id + "d"; pick.max = iso(new Date()); pick.min = "1900-01-01";
+    if (saved && !isNaN(d)) pick.value = iso(d);
+    old.labels[0].htmlFor = pick.id; old.type = "hidden"; old.after(pick);
+    if (saved && !pick.value) { const h = document.createElement("p"); h.className = "hint"; h.textContent = "Saved as “" + saved + "”. Pick the date to replace it."; pick.after(h); }
+    pick.onchange = () => {   // saved as readable text, e.g. October 26, 2008
+      old.value = pick.value ? new Date(pick.value + "T00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
+      fire(old);
+    };
+  }
+  function qr() {
+    form.querySelectorAll(".erow input[data-f]").forEach(i => {   // show uploaded photos as a thumbnail, not a long link
+      if (i.type === "hidden" || !i.value.startsWith("data:image/")) return;
+      const im = document.createElement("img"); im.src = i.value; im.alt = "Your QR photo"; im.className = "qr-thumb";
+      i.type = "hidden"; i.after(im);
+    });
+    form.querySelectorAll("[data-add]").forEach(add => {
+      if (add.textContent.trim() !== "Add QR code" || add.parentElement.querySelector(".qr-up")) return;
+      const sec = add.closest("section"), up = document.createElement("label");
+      up.className = "add-btn qr-up"; up.innerHTML = `Upload QR photo<input type="file" accept="image/*" hidden>`;
+      add.after(up);
+      up.firstElementChild.onchange = async e => {
+        e.stopPropagation();
+        const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+        const src = await resize(f, 800, .85);
+        if (!src) return alert("Couldn't read that photo. Try a JPG or PNG.");
+        const empty = () => [...sec.querySelectorAll(".erow")].find(r => !r.querySelectorAll("[data-f]")[1].value);
+        if (!empty()) add.click();
+        const row = empty(); if (!row) return alert("You can add up to 3 QR codes. Remove one first.");
+        const [label, link] = row.querySelectorAll("[data-f]");
+        if (!label.value) label.value = "My QR code";
+        link.value = src; fire(link); qr();
+      };
+    });
+  }
+  const run = () => { birthday(); qr(); };
+  new MutationObserver(run).observe(form, { childList: true, subtree: true });
+  run();
+})();
