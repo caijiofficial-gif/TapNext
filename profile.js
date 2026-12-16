@@ -107,7 +107,7 @@ function ownerLink(){
 const WEEK = ["sun","mon","tue","wed","thu","fri","sat"];
 function dayNums(text){
   const out=new Set();
-  String(text||"").toLowerCase().replace(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?:\s*(?:-|–|to)\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*)?/g,(_,a,b)=>{
+  String(text||"").toLowerCase().replace(/every ?day|daily/g,"sun-sat").replace(/weekdays?/g,"mon-fri").replace(/weekends?/g,"sat, sun").replace(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?:\s*(?:-|–|to)\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*)?/g,(_,a,b)=>{
     let i=WEEK.indexOf(a); const end=b?WEEK.indexOf(b):i;
     out.add(i); while(i!==end){ i=(i+1)%7; out.add(i); }
     return "";
@@ -122,6 +122,8 @@ function bookingHTML(rows){
     const slots=[...new Set(rows.filter(r=>dayNums(r[0]).has(day.getDay())).flatMap(r=>times(r[1])))];
     if(slots.length) days.push({label:day.toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"}), slots});
   }
+  // anything that isn't a weekday (e.g. "Day 1" or "Dec 20") is shown exactly as the owner typed it
+  rows.forEach(r=>{ const label=String(r[0]||"").trim(), slots=times(r[1]); if(label && slots.length && !dayNums(label).size) days.push({label, slots}); });
   const d=cur.d;
   return `<div class="book"><b>Pick a day</b><div class="slots">${days.map(x=>`<button type="button" class="slot day" aria-pressed="false" data-day="${esc(x.label)}" data-times="${esc(x.slots.join("|"))}">${esc(x.label)}</button>`).join("")}</div>
     <b>Pick a time</b><div class="slots times"><small>Choose a day first.</small></div>
@@ -151,7 +153,7 @@ document.addEventListener("click",e=>{
 });
 
 function hasData(kind,d){
-  if(kind==="booking") return Array.isArray(d) && d.some(x=>dayNums(x[0]).size && times(x[1]).length);
+  if(kind==="booking") return Array.isArray(d) && d.some(x=>String(x[0]||"").trim() && times(x[1]).length);
   if(kind==="spotify") return Array.isArray(d) && d.some(x=>spot(x));
   if(kind==="qr") return Array.isArray(d) && d.some(x=>okQr(x[1]));
   if(kind==="audio") return Array.isArray(d) && d.some(x=>audOk(x[1]));
