@@ -58,7 +58,9 @@ const DATA = {
       ["star","Skills","chips",["UX design","Branding","Figma","Research"]],
       ["cap","Education","list",[["BS Multimedia Arts, DLSU","2019"]]],
       ["chart","Services","list",[["Product design sprint","From ₱25,000"],["Brand identity","From ₱15,000"]]],
-      ["grid","Portfolio","gal",6]]}
+      ["grid","Portfolio","gal",6],
+      ["cal","Appointment times","booking",[["Mon-Fri","9:00 AM, 11:00 AM, 2:00 PM, 4:00 PM"]]],
+      ["wallet","Products","products",[["UI template kit","₱499, instant download"],["Portfolio review","₱800, 45 minutes"]]]]}
 };
 
 const $ = id => document.getElementById(id);
@@ -101,7 +103,55 @@ function ownerLink(){
   p.innerHTML=`<a href="login.html?next=${encodeURIComponent("editor.html?type="+type)}">Is this your card? Sign in to edit</a>`;
   document.querySelector(".card-wrap").appendChild(p);
 }
+// Appointment schedule: each row is [days, times], e.g. ["Mon-Fri", "9:00 AM, 2:00 PM"]
+const WEEK = ["sun","mon","tue","wed","thu","fri","sat"];
+function dayNums(text){
+  const out=new Set();
+  String(text||"").toLowerCase().replace(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?:\s*(?:-|–|to)\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*)?/g,(_,a,b)=>{
+    let i=WEEK.indexOf(a); const end=b?WEEK.indexOf(b):i;
+    out.add(i); while(i!==end){ i=(i+1)%7; out.add(i); }
+    return "";
+  });
+  return out;
+}
+const times = t => String(t||"").split(",").map(x=>x.trim()).filter(Boolean);
+function bookingHTML(rows){
+  const days=[], now=new Date();
+  for(let n=1; n<=30 && days.length<8; n++){   // starts tomorrow
+    const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);
+    const slots=[...new Set(rows.filter(r=>dayNums(r[0]).has(day.getDay())).flatMap(r=>times(r[1])))];
+    if(slots.length) days.push({label:day.toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"}), slots});
+  }
+  const d=cur.d;
+  return `<div class="book"><b>Pick a day</b><div class="slots">${days.map(x=>`<button type="button" class="slot day" aria-pressed="false" data-day="${esc(x.label)}" data-times="${esc(x.slots.join("|"))}">${esc(x.label)}</button>`).join("")}</div>
+    <b>Pick a time</b><div class="slots times"><small>Choose a day first.</small></div>
+    <input class="bk-name" aria-label="Your name" placeholder="Your name" maxlength="60">
+    <input class="bk-note" aria-label="What is it about?" placeholder="What is it about? (optional)" maxlength="200">
+    <div class="bk-send">${d.email?'<button type="button" data-send="mail">Request by email</button>':""}${d.phone?'<button type="button" data-send="sms">Request by text</button>':""}</div>
+    <small>${d.email||d.phone?"Your booking is confirmed once you get a reply.":"Add a phone number or email to receive requests."}</small></div>`;
+}
+const slotBtn = t => `<button type="button" class="slot time" aria-pressed="false">${esc(t)}</button>`;
+function sendRequest(msg, how){
+  if(cur.sample){ toast("This is a sample profile"); return; }
+  location.href = how==="mail"
+    ? `mailto:${cur.d.email}?subject=${encodeURIComponent("Appointment request")}&body=${encodeURIComponent(msg)}`
+    : `sms:${String(cur.d.phone).replace(/[^\d+]/g,"")}?body=${encodeURIComponent(msg)}`;
+}
+document.addEventListener("click",e=>{
+  const box=e.target.closest(".book"), b=e.target.closest("button"); if(!box||!b) return;
+  if(b.classList.contains("slot")){
+    b.parentElement.querySelectorAll(".slot").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    if(b.classList.contains("day")) box.querySelector(".times").innerHTML=b.dataset.times.split("|").map(slotBtn).join("");
+    return;
+  }
+  const day=box.querySelector('.day[aria-pressed="true"]'), time=box.querySelector('.time[aria-pressed="true"]'), name=box.querySelector(".bk-name").value.trim();
+  if(!day||!time||!name){ toast("Choose a day, a time and add your name"); return; }
+  const note=box.querySelector(".bk-note").value.trim();
+  sendRequest(`Hi, this is ${name}. I'd like an appointment on ${day.dataset.day} at ${time.textContent}.${note?" About: "+note:""}`, b.dataset.send);
+});
+
 function hasData(kind,d){
+  if(kind==="booking") return Array.isArray(d) && d.some(x=>dayNums(x[0]).size && times(x[1]).length);
   if(kind==="spotify") return Array.isArray(d) && d.some(x=>spot(x));
   if(kind==="qr") return Array.isArray(d) && d.some(x=>okQr(x[1]));
   if(kind==="audio") return Array.isArray(d) && d.some(x=>audOk(x[1]));
@@ -185,6 +235,8 @@ async function showCommunity(d){
   }catch{}
 }
 function body(kind,d){
+  if(kind==="booking") return bookingHTML(d);
+  if(kind==="products") return `<div class="prods">${d.map(([n,p])=>`<div class="prod"><b>${esc(n)}</b>${p?`<small>${esc(p)}</small>`:""}</div>`).join("")}</div>`;
   if(kind==="audio") return d.filter(x=>audOk(x[1])).map(([t,u])=>`<div class="aud"><b>${esc(t)}</b><audio controls preload="none" src="${esc(u)}"></audio></div>`).join("");
   if(kind==="video") return d.filter(x=>okUrl(x[1])).slice(0,4).map(([t,u])=>{ const id=ytId(u);
     return id ? `<div class="vid"><b>${esc(t)}</b><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(t)}"></iframe></div></div>`
@@ -215,7 +267,6 @@ function render(keep){
   document.querySelectorAll(".switcher button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===type));
   $("editLink").href = $("sampleEdit").href = "editor.html?type=" + type;
   $("sampleNote").hidden = !cur.sample || !!U;
-  document.querySelector(".switcher").hidden = !!U;
   $("editLink").hidden = !!U;
   document.title = (d.name||"Profile") + " | TapNext";
   const secs = d.sections.filter(s=>s[4]!==1 && s[1]!=="Favorite music" && hasData(s[2],s[3]));
@@ -232,7 +283,8 @@ function render(keep){
   const feat = secs.find(s=>s[2]==="featured"), body0 = secs.filter(s=>s[2]!=="featured" && s[2]!=="cta");
   // the open category's own sections first, then the sections every category shares
   const own = personal ? body0.filter(s=>catOf(s)===cat) : [], common = personal ? body0.filter(s=>!catOf(s)) : body0;
-  const rest = personal ? own.concat(common) : body0;
+  const rank = s => s[2]==="booking" ? 0 : s[2]==="products" ? 1 : 2;   // professional: booking and products come first
+  const rest = personal ? own.concat(common).filter(s=>rank(s)===2) : [...body0].sort((a,b)=>rank(a)-rank(b));
   const tabsHTML = personal && shown.length>1 ? `<div class="cat-tabs" role="tablist" aria-label="Profile category">${shown.map(c=>`<button type="button" role="tab" class="cat-tab" data-cat="${c}" aria-selected="${c===cat}">${CATL[c]}</button>`).join("")}</div>${own.length||(d.tools&&d.tools[cat]&&d.tools[cat].show)?"":`<p class="cat-empty">No ${CATL[cat].toLowerCase()} details yet.</p>`}` : "";
   const ctaHTML = secs.filter(s=>s[2]==="cta").map(s=>s[3].filter(x=>okUrl(x[1])).map(([t,u],n)=>`<a class="cta-btn${s[0]==="file"?" alt":""}" href="${esc(u)}" target="_blank" rel="noopener">${svg(s[0])}<span>${esc(t)}</span></a>`).join("")).join("");
   const featHTML = feat ? `<div class="featured">${feat[3].slice(0,3).map(([t,dt])=>`<div class="feat-i"><span class="ico">${svg("star")}</span><div><b>${esc(t)}</b>${dt?`<small>${esc(dt)}</small>`:""}</div></div>`).join("")}</div>` : "";

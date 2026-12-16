@@ -58,7 +58,9 @@ const SCHEMA = {
       {i:"star",  t:"Featured highlights", k:"featured", d:"Up to 3 things you want visitors to notice first. They appear at the top of your profile.", a:["Highlight, e.g. 10 years in fintech","Short detail"], add:"highlight"},
       {i:"cal",   t:"Book an appointment", k:"cta", d:"Add a booking link so clients can schedule a call or meeting. It shows as a button at the top of your profile.", a:["Button text, e.g. Book a free call","Booking link"], add:"booking link"},
       {i:"file",  t:"Resume", k:"cta", d:"Link to your resume (Google Drive, Dropbox or a PDF link). Visitors can view or download it.", a:["Button text, e.g. Download my resume","Resume link"], add:"resume link"},
-      {i:"user", t:"Emergency info", k:"kv", off:1, d:"Hidden until you turn it on. Anyone who opens your profile can read this, so add only what a helper needs. Never add ID numbers or ID photos.", labels:["Emergency contact name","Relationship","Contact number","Blood type","Allergies","Medical conditions or notes"]}]}
+      {i:"user", t:"Emergency info", k:"kv", off:1, d:"Hidden until you turn it on. Anyone who opens your profile can read this, so add only what a helper needs. Never add ID numbers or ID photos.", labels:["Emergency contact name","Relationship","Contact number","Blood type","Allergies","Medical conditions or notes"]},
+      {i:"cal",    t:"Appointment times", k:"booking", d:"Set your fixed schedule. Visitors pick a day and time, then send you the request by email or text. Booked times are not blocked automatically.", a:["Days, e.g. Mon-Fri","Times, e.g. 9:00 AM, 2:00 PM"], add:"schedule"},
+      {i:"wallet", t:"Products", k:"products", d:"Show what you sell.", a:["Product name","Price and short details"], add:"product"}]}
 }[type];
 
 let saved = {};
@@ -405,7 +407,7 @@ form.addEventListener("click", e => {
   if (cp) { category = cp.dataset.catPick; markCat(); queue(); }
   if (th) { theme = th.dataset.th; markPick(); queue(); }
   if (ac) { accent = ac.dataset.ac; markPick(); queue(); }
-  const LIM = {qr:3, featured:3, video:4, cta:1}, addK = add ? SCHEMA.sections[add.dataset.add].k : "";
+  const LIM = {qr:3, featured:3, video:4, cta:1, booking:3, products:12}, addK = add ? SCHEMA.sections[add.dataset.add].k : "";
   if (add && LIM[addK] && $$(".erow", add.closest("section")).length >= LIM[addK]) { status("You can add up to " + LIM[addK] + " here.", true); return; }
   const sa = e.target.closest("[data-addspot]");
   if (sa) {
