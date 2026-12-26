@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>Verify your email | TapNext</title>
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>.editor-container{max-width:480px;padding-bottom:60px}.editor-heading h1{font-size:40px}[hidden]{display:none!important}.editor-container button{width:100%;margin-bottom:12px}#to{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a><div class="nav-actions"><a href="index.html">Back to home</a></div></nav>
+<main class="editor-container">
+<div class="editor-heading"><h1 id="title">Check your inbox</h1><p id="lead"></p></div>
+<div class="form-section">
+  <button type="button" class="primary-btn" id="confirm" hidden>Verify my email</button>
+  <form id="f" novalidate>
+    <div class="form-group"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+    <button type="submit" class="btn-sm" id="resend">Resend verification email</button>
+  </form>
+  <a class="primary-btn" id="cont" hidden>Continue</a>
+  <p class="msg" id="msg" role="status"></p>
+</div>
+<p class="hint" id="alt">Wrong address? <a class="inline-link" id="change" href="activate.html">Change email</a><br>Verified on another device? <a class="inline-link" href="signin.html">Log in</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const say = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg" + (err ? " err" : ""); };
+const get = (s, k) => { try { return window[s].getItem(k) || ""; } catch (e) { return ""; } };
+const set = (s, k, v) => { try { window[s].setItem(k, v); } catch (e) {} };
+const drop = (s, k) => { try { window[s].removeItem(k); } catch (e) {} };
+const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+const token = q.get("token_hash"), linkError = h.get("error_code") || q.get("error_code");
+// Take the one-time token out of the address bar and history
+if (token || linkError) history.replaceState(null, "", location.pathname);
+const limited = e => e.status === 429 || /rate_limit/.test(e.code || "");
+const WAIT = 60; // keep equal to Supabase's minimum interval between emails
+const saved = get("localStorage", "tn_verify_next");
+const NEXT = /^[\w-]+\.html(\?[\w.\-=&%]*)?$/.test(saved) ? saved : "choose.html";
+const pending = get("sessionStorage", "tn_verify_email");
+let done = false, timer;
+
+function success() {
+  if (done) return; done = true; clearInterval(timer);
+  $("#title").textContent = "Email verified";
+  $("#lead").textContent = "Your account is ready.";
+  ["#confirm", "#f", "#alt"].forEach(s => $(s).hidden = true);
+  $("#cont").href = NEXT; $("#cont").hidden = false;
+  say("");
+  drop("sessionStorage", "tn_verify_email"); drop("sessionStorage", "tn_resend_at"); drop("localStorage", "tn_verify_next");
+}
+function tick() {
+  const left = Math.ceil((+get("sessionStorage", "tn_resend_at") - Date.now()) / 1000);
+  $("#resend").disabled = left > 0;
+  $("#resend").textContent = left > 0 ? `Resend in ${left}s` : "Resend verification email";
+  if (left <= 0) clearInterval(timer);
+}
+function cooldown() {
+  set("sessionStorage", "tn_resend_at", Date.now() + WAIT * 1000);
+  clearInterval(timer); timer = setInterval(tick, 1000); tick();
+}
+
+$("#email").value = pending;
+$("#lead").textContent = pending ? "We sent a verification link to the address below. It works once and expires after 1 hour." : "Enter your email to get a new verification link.";
+if (pending) { const b = document.createElement("strong"); b.id = "to"; b.textContent = " " + pending; $("#lead").append(document.createElement("br"), b); }
+if (+get("sessionStorage", "tn_resend_at") > Date.now()) { timer = setInterval(tick, 1000); tick(); }
+
+if (!window.sb) say("Could not connect. Check your internet and reload.", true);
+else {
+  // Only a session for the address we are waiting on counts as verified
+  const check = session => {
+    const u = session?.user;
+    if (!token && !linkError && u?.email_confirmed_at && (!pending || u.email === pending.toLowerCase())) success();
+  };
+  sb.auth.onAuthStateChange((_e, session) => check(session));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sb.auth.getSession().then(({ data }) => check(data.session)); });
+
+  if (linkError) say("That link has expired or was already used. If you already verified, log in. Otherwise request a new email.", true);
+  if (token) {
+    $("#title").textContent = "Verify your email";
+    $("#lead").textContent = "Press the button to finish creating your account.";
+    $("#confirm").hidden = false; $("#f").hidden = true;
+    $("#confirm").onclick = async () => {
+      $("#confirm").disabled = true; say("Verifying...");
+      const { error } = await sb.auth.verifyOtp({ token_hash: token, type: "email" });
+      if (!error) return success();
+      if (!error.status || error.status >= 500 || limited(error)) { $("#confirm").disabled = false; return say("Can't verify right now. Try again in a minute.", true); }
+      $("#confirm").hidden = true; $("#f").hidden = false;
+      $("#title").textContent = "Link expired";
+      $("#lead").textContent = "Enter your email to get a new verification link.";
+      say("That link has expired or was already used. If you already verified, log in.", true);
+    };
+  }
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("#email").value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return say("Enter a valid email address.", true);
+    $("#resend").disabled = true;
+    const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: new URL("verify.html", location.href).href } });
+    if (error && !limited(error)) { $("#resend").disabled = false; return say("Couldn't send the email. Try again.", true); }
+    cooldown();
+    if (error) return say("Too many requests. Wait a while, then try again.", true);
+    say("If that address is waiting for verification, a new link is on its way. Check spam too.");
+  };
+}
+</script>
+</body>
+</html>

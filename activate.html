@@ -78,7 +78,15 @@ body.home .editor-heading p{font-size:15px}
 #plans .acts .ghost-btn{flex:0 1 auto;min-width:104px}
 body.home #addCard{min-height:48px;margin-top:28px!important;border-radius:12px;border-style:dashed;font-size:14px}
 @media(max-width:600px){#plans{grid-template-columns:1fr;gap:28px}}
-.nav-actions #toLogin{width:auto;margin:0;padding:9px 20px;font-size:14px}
+/* ---------- registration (signed out) ---------- */
+body.signup .editor-container{width:min(440px,calc(100% - 32px));min-height:0;margin:0 auto;padding:clamp(20px,5vh,48px) 0 40px}
+body.signup .editor-heading{text-align:center;margin:0 0 20px;padding:0}
+body.signup .editor-heading h1{font-size:clamp(28px,7vw,36px);line-height:1.1;margin:0 0 8px}
+body.signup .editor-heading p{margin:0}
+body.signup .fsteps{margin-bottom:18px}
+body.signup #signin{margin:0;padding:clamp(18px,5vw,26px)}
+#signin .primary-btn{width:100%;margin:4px 0 0}
+#msg1:empty{display:none}
 /* ---------- dark glass buttons ---------- */
 body.home{background-image:radial-gradient(520px 300px at 30% 85%,rgba(130,145,190,.20),transparent 70%),radial-gradient(480px 300px at 72% 78%,rgba(200,205,225,.14),transparent 70%)!important;background-attachment:fixed}
 body.home #plans .acts>*,body.home #addCard,body.home #signout{border:1px solid rgba(255,255,255,.13);color:#F4F4F6;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.4);text-decoration:none;font-weight:600;transition:background .2s,border-color .2s,transform .12s}
@@ -94,7 +102,7 @@ body.home #plans .acts>*:active,body.home #addCard:active,body.home #signout:act
 <body>
 <nav class="navbar">
   <a href="index.html" class="logo">Tap<span>Next.</span></a>
-  <div class="nav-actions"><button type="button" class="primary-btn" id="toLogin">Log in</button><a href="index.html" class="back-link">Back to home</a></div>
+  <div class="nav-actions"><a href="index.html" class="back-link">Back to home</a></div>
 </nav>
 <main class="editor-container">
   <div class="editor-heading">
@@ -108,25 +116,12 @@ body.home #plans .acts>*:active,body.home #addCard:active,body.home #signout:act
     <li data-s="3"><i>3</i><span>Link card</span></li>
   </ol>
 
-  <!-- STEP 1: create account / sign in -->
+  <!-- STEP 1: create account -->
   <section class="form-section" id="signin" hidden>
     <div class="auth-stack">
-      <button type="button" class="google-btn" id="google">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-        Continue with Google
-      </button>
-      <div class="or-line">or use your email</div>
-    </div>
-    <div class="auth-tabs" role="tablist" aria-label="Account">
-      <button type="button" role="tab" id="tabCreate" aria-selected="true">Create account</button>
-      <button type="button" role="tab" id="tabSignin" aria-selected="false">Sign in</button>
-    </div>
-    <div class="auth-stack">
       <div class="form-group"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
-      <div class="form-group"><label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
-      <button type="button" class="primary-btn" id="signup">Create free account</button>
-      <button type="button" class="primary-btn" id="signinpw" hidden>Sign in</button>
-      <button type="button" class="clear-btn" id="magic" hidden>Email me a sign-in link instead</button>
+      <div class="form-group"><label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+      <button type="button" class="primary-btn" id="signup">Create TapNext Account</button>
     </div>
     <p class="msg" id="msg1" role="status"></p>
   </section>

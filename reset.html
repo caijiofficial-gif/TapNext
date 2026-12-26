@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>Reset password | TapNext</title>
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>.editor-container{max-width:480px;padding-bottom:60px}.editor-heading h1{font-size:40px}[hidden]{display:none!important}.editor-container button{width:100%;margin-bottom:12px}#to{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a><div class="nav-actions"><a href="index.html">Back to home</a></div></nav>
+<main class="editor-container">
+<div class="editor-heading"><h1>Reset password</h1><p id="lead">Enter your account email and we'll send you a reset link.</p></div>
+<form class="form-section" id="f" novalidate>
+  <div class="form-group" id="eg"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+  <div class="form-group" id="pg" hidden><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password"></div>
+  <button type="submit" class="primary-btn" id="go">Send reset link</button>
+  <p class="msg" id="msg" role="status"></p>
+</form>
+<p class="hint"><a class="inline-link" href="login.html">Back to log in</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const say = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg" + (err ? " err" : ""); };
+const get = (s, k) => { try { return window[s].getItem(k) || ""; } catch (e) { return ""; } };
+const set = (s, k, v) => { try { window[s].setItem(k, v); } catch (e) {} };
+const drop = (s, k) => { try { window[s].removeItem(k); } catch (e) {} };
+const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+const token = q.get("token_hash"), linkError = h.get("error_code") || q.get("error_code");
+// Take the one-time token out of the address bar and history
+if (token || linkError) history.replaceState(null, "", location.pathname);
+const limited = e => e.status === 429 || /rate_limit/.test(e.code || "");
+let setting = false, verified = false;
+function newPassword() {
+  setting = true;
+  $("#eg").hidden = true; $("#pg").hidden = false;
+  $("#lead").textContent = "Choose a new password of at least 8 characters.";
+  $("#go").textContent = "Save password";
+}
+function requestAgain(t) {
+  setting = false;
+  $("#eg").hidden = false; $("#pg").hidden = true; $("#go").textContent = "Send reset link";
+  say(t, true);
+}
+if (!window.sb) say("Could not connect. Check your internet and reload.", true);
+else {
+  sb.auth.onAuthStateChange(e => { if (e === "PASSWORD_RECOVERY") { verified = true; newPassword(); } });
+  if (token) newPassword();
+  if (linkError) say("That link has expired or was already used. Request a new one.", true);
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("#email").value.trim(), password = $("#pw").value;
+    if (!setting && !/^\S+@\S+\.\S+$/.test(email)) return say("Enter a valid email address.", true);
+    if (setting && password.length < 8) return say("Use at least 8 characters.", true);
+    $("#go").disabled = true;
+    if (!setting) {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("reset.html", location.href).href });
+      if (error) say(limited(error) ? "Too many requests. Wait a while, then try again." : "Couldn't send the email. Try again.", true);
+      else say("If an account uses that address, a reset link is on its way.");
+      return setTimeout(() => $("#go").disabled = false, 60000);
+    }
+    if (!verified) {
+      const { error } = await sb.auth.verifyOtp({ token_hash: token, type: "recovery" });
+      if (error) { $("#go").disabled = false; return requestAgain("That link has expired or was already used. Request a new one."); }
+      verified = true;
+    }
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) { $("#go").disabled = false; return say(error.code === "same_password" ? "Choose a different password from your old one." : "Couldn't save that password. Try a stronger one.", true); }
+    await sb.auth.signOut();
+    $("#pg").hidden = true; $("#go").hidden = true;
+    say("Password saved. You can now log in.");
+  };
+}
+</script>
+</body>
+</html>

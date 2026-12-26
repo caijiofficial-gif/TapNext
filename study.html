@@ -67,6 +67,11 @@ const msg = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg"
   if (!window.sb) return;
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace("activate.html?plan=personal&next=study.html"); return; }
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user?.email_confirmed_at) {
+    try { sessionStorage.tn_verify_email = session.user.email; localStorage.tn_verify_next = "study.html"; } catch (e) {}
+    location.replace("verify.html"); return;
+  }
   const { data } = await sb.from("subscriptions").select("paid_until").eq("plan", "personal").maybeSingle();
   if (!data || new Date(data.paid_until) <= new Date()) {
     $("#gate").hidden = false; $("#up").hidden = true;

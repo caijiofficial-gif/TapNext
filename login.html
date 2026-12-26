@@ -7,7 +7,7 @@
 <title>Log in | TapNext</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/app.css">
-<style>.editor-container{max-width:480px;padding-bottom:60px}.editor-heading h1{font-size:40px}</style>
+<style>.editor-container{max-width:480px;padding-bottom:60px}.editor-heading h1{font-size:40px}.editor-container .msg:empty{display:none}</style>
 </head>
 <body>
 <nav class="navbar"><a href="index.html" class="logo">Tap<span>Next.</span></a><div class="nav-actions"><a href="index.html">Back to home</a></div></nav>
@@ -18,7 +18,7 @@
   <div class="form-group"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
   <button type="submit" class="primary-btn" id="go">Log in</button>
   <p class="msg" id="msg" role="status"></p>
-  <div class="or-line">forgot it?</div><button type="button" class="google-btn" id="google">Continue with Google</button>
+  <p class="hint"><a class="inline-link" href="reset.html">Forgot your password?</a></p>
 </form>
 <p class="hint">New card? <a class="inline-link" href="activate.html">Create account</a></p>
 </main>
@@ -31,13 +31,14 @@ const NEXT = /^[\w-]+\.html(\?[\w.\-=&%]*)?$/.test(n) ? n : "choose.html";
 const say = t => { $("#msg").textContent = t; $("#msg").className = "msg err"; };
 if (!window.sb) say("Could not connect. Check your internet and reload.");
 else {
-  // Always ask for the card code and password first. Only a return from Google skips the form.
-  let fromGoogle = false;
-  try { fromGoogle = sessionStorage.tn_google === "1"; sessionStorage.removeItem("tn_google"); } catch (e) {}
+  // TapNext account login comes first: without it, go there, then come back here for the card code.
+  const toAccount = () => location.replace("signin.html" + (n ? "?next=" + encodeURIComponent(n) : ""));
+  let accountOk = false;
+  try { accountOk = sessionStorage.tn_account_ok === "1"; } catch (e) {}
   $("#go").disabled = true;
-  sb.auth.getSession().then(async ({ data }) => {
-    if (data.session && fromGoogle) return location.replace(NEXT);
-    if (data.session) await sb.auth.signOut({ scope: "local" });
+  if (!accountOk) toAccount();
+  else sb.auth.getSession().then(({ data }) => {
+    if (!data.session) return toAccount();
     $("#go").disabled = false;
   });
   $("#f").onsubmit = async e => {
@@ -46,15 +47,15 @@ else {
     if (!code || !password) return say("Enter your card code and password.");
     $("#go").disabled = true;
     const { data: email, error } = await sb.rpc("card_login_email", { p_code: code, p_password: password });
-    const bad = error || !email || (await sb.auth.signInWithPassword({ email, password })).error;
+    const res = error || !email ? null : await sb.auth.signInWithPassword({ email, password });
     $("#go").disabled = false;
-    if (bad) return say(!error && !email ? "Wrong card code or password." : "Can't log in right now. Try again.");
+    if (res?.error?.code === "email_not_confirmed") {
+      try { sessionStorage.tn_verify_email = email; localStorage.tn_verify_next = NEXT; } catch (e) {}
+      return location.assign("verify.html");
+    }
+    if (!res || res.error) return say(!error && !email ? "Wrong card code or password." : "Can't log in right now. Try again.");
+    try { sessionStorage.removeItem("tn_account_ok"); } catch (e) {}
     location.replace(NEXT);
-  };
-  $("#google").onclick = async () => {
-    try { sessionStorage.tn_google = "1"; } catch (e) {}
-    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
-    if (error) say(error.message);
   };
 }
 </script>

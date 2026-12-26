@@ -29,7 +29,7 @@ const SCHEMA = {
       {i:"trophy",t:"Certificates and achievements", k:"list", cat:"student", a:["Certificate or achievement","Issuer and year"], add:"award"},
       {i:"star",  t:"Talents and skills", k:"chips", cat:"student", hint:"Separate with commas, e.g. singing, chess, basketball"},
       {i:"star",  t:"Featured highlights", k:"featured", d:"Up to 3 things you want visitors to notice first. They appear at the top of your profile.", a:["Highlight, e.g. Regional MVP 2026","Short detail"], add:"highlight"},
-      {i:"game",  t:"Gaming profile", k:"kv", cat:"gamer", labels:["Username","Main game","Platform","Rank"]},
+      {i:"game",  t:"Gaming profile", k:"kv", cat:"gamer", labels:["Username","Main game","Platform","Rank","Team or clan","Online status","Recently played"]},
       {i:"game",  t:"Favorite games", k:"chips", cat:"gamer", hint:"Separate with commas, e.g. Valorant, Mobile Legends, Minecraft"},
       {i:"trophy",t:"Gaming achievements", k:"list", cat:"gamer", d:"Rankings, tournament results and milestones. Add your clips in Gaming highlights.", a:["Achievement or rank","Game and season"], add:"achievement"},
       {i:"video", t:"Gaming highlights", k:"video", cat:"gamer", d:"Add up to 4 highlight clips from YouTube, TikTok or Facebook. YouTube clips play right on your profile.", a:["Title, e.g. Ace clutch in Valorant","Video link"], add:"highlight clip"},
@@ -60,8 +60,22 @@ const SCHEMA = {
       {i:"file",  t:"Resume", k:"cta", d:"Link to your resume (Google Drive, Dropbox or a PDF link). Visitors can view or download it.", a:["Button text, e.g. Download my resume","Resume link"], add:"resume link"},
       {i:"user", t:"Emergency info", k:"kv", off:1, d:"Hidden until you turn it on. Anyone who opens your profile can read this, so add only what a helper needs. Never add ID numbers or ID photos.", labels:["Emergency contact name","Relationship","Contact number","Blood type","Allergies","Medical conditions or notes"]},
       {i:"cal",    t:"Appointment times", k:"booking", d:"Set your fixed schedule. Visitors pick a day and time, then send you the request by email or text. Booked times are not blocked automatically.", a:["Days, e.g. Mon-Fri","Times, e.g. 9:00 AM, 2:00 PM"], add:"schedule"},
-      {i:"wallet", t:"Products", k:"products", d:"Show what you sell.", a:["Product name","Price and short details"], add:"product"}]}
+      {i:"wallet", t:"Products", k:"products", d:"Show what you sell.", a:["Product name","Price and short details"], add:"product"},
+      {i:"brief", t:"Featured work", k:"work", d:"Up to 6 items with a picture. They appear first in Featured Work on your profile."},
+      {i:"user", t:"Testimonials", k:"list", d:"What clients or colleagues said. Only add real quotes you have permission to share.", a:["Name and role","What they said"], add:"testimonial"},
+      {i:"chart", t:"Numbers", k:"list", d:"Up to 4 figures shown under your photo. Use only real ones.", a:["Number, e.g. 25+","What it counts"], add:"number"},
+      {i:"brief", t:"How I work", k:"list", d:"The steps a client goes through with you.", a:["Step","What happens"], add:"step"},
+      {i:"user", t:"FAQ", k:"list", d:"Questions people often ask you.", a:["Question","Answer"], add:"question"}]}
 }[type];
+
+// Cards at the top of each category on the profile. Added at the end so older saved data still lines up.
+if (type === "personal") ["student","gamer","athlete"].forEach(c => {
+  const n = c[0].toUpperCase() + c.slice(1);
+  const eg = {student:["3rd, e.g.","Year level"], gamer:["1.84","K/D"], athlete:["24+","Games"]}[c];
+  SCHEMA.sections.push(
+    {i:"star", t:n + " motto", k:"kv", cat:c, d:"A short quote and your current goal.", labels:["Quote","My goal"]},
+    {i:"chart", t:n + " stats", k:"list", cat:c, d:"Up to 3 numbers shown big on your profile.", a:["Number, e.g. " + eg[0].replace(", e.g.",""),"Label, e.g. " + eg[1]], add:"stat"});
+});
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY(type)) || localStorage.getItem("nfc_profile_" + (LEGACY[type] || type))) || {}; } catch {}
@@ -99,6 +113,17 @@ const thumb = src => `<figure><img src="${esc(src)}" alt=""><button type="button
 
 const audRow = (t, u) => `<div class="audrow" data-url="${esc(u)}"><input data-t aria-label="Audio title" placeholder="Title, e.g. Hi, I'm Jay, or My cover of ..." maxlength="60" value="${esc(t)}"><button type="button" class="rm" aria-label="Remove audio">×</button><audio controls preload="none" src="${esc(u)}"></audio></div>`;
 
+const WORKMAX = 6, WORKCATS = ["Projects", "Services", "Portfolio"];
+const workRow = (v = []) => `<div class="workrow">
+  <div class="workpic">${v[2] ? `<img src="${esc(v[2])}" alt="">` : "<span>No picture</span>"}</div>
+  <label class="btn-sm">Choose picture<input type="file" accept="image/*" hidden data-workin></label>
+  <input data-w="0" aria-label="Title" placeholder="Title" maxlength="60" value="${esc(v[0])}">
+  <select data-w="1" aria-label="Category">${WORKCATS.map(c => `<option ${v[1] === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+  <textarea data-w="3" rows="3" aria-label="Description" placeholder="Short description" maxlength="240">${esc(v[3])}</textarea>
+  <input data-w="4" aria-label="Price or label" placeholder="Price or label (optional)" maxlength="40" value="${esc(v[4])}">
+  <input data-w="5" type="url" aria-label="Project link" placeholder="Link (optional)" value="${esc(v[5])}">
+  <button type="button" class="btn-sm" data-workrm>Remove item</button></div>`;
+
 function sectionHTML(s, i) {
   const sv = savedSec(s, i), d = sv ? sv[3] : null;
   const off = sv ? sv[4] === 1 : !!s.off;   // new private sections start hidden
@@ -107,6 +132,7 @@ function sectionHTML(s, i) {
   else if (s.k === "chips") b = `<div class="form-group"><input data-chips aria-label="${esc(s.t)}" value="${esc(Array.isArray(d) ? d.join(", ") : "")}"><p class="hint">${esc(s.hint)}</p></div>`;
   else if (s.k === "spotify") b = `<div data-spotbox>${(Array.isArray(d) && d.length ? d : [""]).slice(0, SPOTMAX).map(spotRow).join("")}</div><button type="button" class="add-btn" data-addspot>Add Spotify link</button><p class="hint" data-spothint>Paste Spotify links to songs, albums, playlists or an artist. For a top 5, add 5 song links or one playlist. Visitors can play them right on your profile.</p>`;
   else if (s.k === "audio") b = `<div data-aud>${(Array.isArray(d) ? d : []).filter(x => x && x[1]).map(x => audRow(x[0], x[1])).join("")}</div><label class="add-btn">Upload a voice or song (mp3 or m4a, up to 5 MB)<input type="file" accept="audio/*" hidden data-audin></label><p class="hint">Up to 2 clips. Keep each one short, about 30 to 60 seconds.</p>`;
+  else if (s.k === "work") b = `<div data-work>${(Array.isArray(d) ? d : []).map(workRow).join("")}</div><button type="button" class="add-btn" data-addwork>Add work item</button>`;
   else if (s.k === "gal") b = `<div class="gal-edit" data-gal>${(Array.isArray(d) ? d : []).map(thumb).join("")}</div><label class="add-btn">Add photos (up to ${GALMAX})<input type="file" accept="image/*" multiple hidden data-galin></label>`;
   else {
     const rows = Array.isArray(d) && d.length ? d : [[]];
@@ -231,8 +257,56 @@ function build() {
   <section class="form-section"><h2>Intro slides</h2><p>Short text on your profile cover, shown one slide at a time. Leave a slide empty to skip it.</p>
     ${SCHEMA.slides.map((l, i) => `<div class="form-group"><label for="sl${i}">Slide ${i + 1}: ${esc(l)}</label><textarea id="sl${i}" rows="2" maxlength="180">${esc((saved.slides || [])[i])}</textarea></div>`).join("")}</section>
   <section class="form-section"><h2>Links</h2><p>Handles or full links. Only filled ones show on your profile.</p>
-    <div class="two">${field("ig", "Instagram", L.ig, 'placeholder="@username"')}${field("fb", "Facebook", L.fb, 'placeholder="username or link"')}${field("tt", "TikTok", L.tt, 'placeholder="@username"')}${field("yt", "YouTube", L.yt, 'placeholder="@channel or link"')}${field("dc", "Discord", L.dc, 'placeholder="invite code or link"')}${field("li", "LinkedIn", L.li, 'placeholder="username or link"')}${field("ms", "Messenger or WhatsApp", L.ms, 'placeholder="username or +63 number"')}${field("web", "Website", L.web, 'placeholder="yoursite.com"')}</div></section>
+    <div class="two">${field("ig", "Instagram", L.ig, 'placeholder="@username"')}${field("fb", "Facebook", L.fb, 'placeholder="username or link"')}${field("tt", "TikTok", L.tt, 'placeholder="@username"')}${field("yt", "YouTube", L.yt, 'placeholder="@channel or link"')}${field("dc", "Discord", L.dc, 'placeholder="invite code or link"')}${field("li", "LinkedIn", L.li, 'placeholder="username or link"')}${field("ms", "Messenger or WhatsApp", L.ms, 'placeholder="username or +63 number"')}${field("web", "Website", L.web, 'placeholder="yoursite.com"')}${type === "professional" ? field("x", "X", L.x, 'placeholder="@username"') + field("gh", "GitHub", L.gh, 'placeholder="username"') + field("tg", "Telegram", L.tg, 'placeholder="@username"') : ""}</div></section>
   ${SCHEMA.sections.map((s, i) => s.cat ? sectionHTML(s, i) : "").join("")}${communityHTML()}${SCHEMA.sections.map((s, i) => s.cat ? "" : sectionHTML(s, i)).join("")}${publishHTML()}`;
+}
+
+// One picture per section (Professional). Stored in Supabase Storage; kept inside the profile if that isn't available.
+const PIC_SECTIONS = ["About", "Services", "Projects", "Products", "How I work"];   // one picture each, so 5 at most
+function countPictures() {
+  const n = $$("[data-secpic] img").length;
+  $$("[data-piccount]").forEach(p => p.textContent = n + " of " + PIC_SECTIONS.length + " section pictures used");
+}
+function addSectionPictures() {
+  if (type !== "professional") return;
+  $$("#form .form-section").forEach(sec => {
+    const title = $("h2", sec).textContent.trim();
+    if (!PIC_SECTIONS.includes(title)) return;
+    const src = (saved.pics || {})[title] || "";
+    sec.insertAdjacentHTML("beforeend", `<div class="secpic" data-secpic="${esc(title)}">${src ? `<img src="${esc(src)}" alt="">` : ""}
+      <label class="btn-sm">${src ? "Change picture" : "Add picture"}<input type="file" accept="image/*" hidden data-secin></label>
+      <button type="button" class="btn-sm" data-secrm ${src ? "" : "hidden"}>Remove picture</button><p class="hint" data-piccount style="flex-basis:100%"></p></div>`);
+  });
+  countPictures();
+}
+// Starts from what was already saved, so pictures of sections without a button are kept, not deleted
+const collectPictures = () => {
+  const out = { ...(saved.pics || {}) };
+  $$("[data-secpic]").forEach(b => {
+    const src = $("img", b)?.getAttribute("src");
+    if (src) out[b.dataset.secpic] = src; else delete out[b.dataset.secpic];
+  });
+  return out;
+};
+async function storePicture(dataUrl) {
+  if (!window.sb || !remote.signedIn) return dataUrl;
+  try {
+    const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), c => c.charCodeAt(0));
+    const path = remote.userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+    const up = await sb.storage.from("pictures").upload(path, new Blob([bytes], { type: "image/jpeg" }), { contentType: "image/jpeg" });
+    return up.error ? dataUrl : sb.storage.from("pictures").getPublicUrl(path).data.publicUrl;
+  } catch { return dataUrl; }
+}
+function dropPicture(url) {
+  const i = (url || "").indexOf("/pictures/"), path = i >= 0 ? url.slice(i + 10) : "";
+  if (window.sb && path.startsWith(remote.userId + "/")) sb.storage.from("pictures").remove([path]).catch(() => {});
+}
+function setPicture(box, src) {
+  $("img", box)?.remove();
+  if (src) box.insertAdjacentHTML("afterbegin", `<img src="${esc(src)}" alt="">`);
+  $("label", box).firstChild.textContent = src ? "Change picture" : "Add picture";
+  $("[data-secrm]", box).hidden = !src;
+  countPictures();
 }
 
 function resize(file, max, q) {
@@ -254,7 +328,7 @@ const msgUrl = v => /^https?:\/\//i.test(v) ? v : /^\+?\d[\d\s-]{6,}$/.test(v) ?
 const dcUrl = v => /^https?:\/\//i.test(v) ? v : "https://discord.gg/" + v.replace(/^@/, "");
 function collect() {
   const g = id => $("#" + id).value.trim();
-  const links = {ig:g("ig"), fb:g("fb"), tt:g("tt"), yt:g("yt"), dc:g("dc"), li:g("li"), ms:g("ms"), web:g("web")}, phone = g("phone"), email = g("email");
+  const links = {ig:g("ig"), fb:g("fb"), tt:g("tt"), yt:g("yt"), dc:g("dc"), li:g("li"), ms:g("ms"), web:g("web"), ...(type === "professional" ? {x:g("x"), gh:g("gh"), tg:g("tg")} : {})}, phone = g("phone"), email = g("email");
   const quick = [];
   if (phone) quick.push(["phone", "tel:" + phone.replace(/\s+/g, "")]);
   if (email) quick.push(["mail", "mailto:" + email]);
@@ -266,11 +340,18 @@ function collect() {
   if (links.dc) quick.push(["dc", dcUrl(links.dc)]);
   if (links.li) quick.push(["li", link(links.li, "https://linkedin.com/in/")]);
   if (links.web) quick.push(["web", /^https?:\/\//i.test(links.web) ? links.web : "https://" + links.web]);
+  if (links.x) quick.push(["x", link(links.x, "https://x.com/")]);
+  if (links.gh) quick.push(["gh", link(links.gh, "https://github.com/")]);
+  if (links.tg) quick.push(["tg", link(links.tg, "https://t.me/")]);
   const sections = SCHEMA.sections.map((s, i) => {
     const el = $(`[data-sec="${i}"]`); let d;
     if (s.k === "kv") d = s.labels.map((l, j) => [l, $(`[data-kv="${j}"]`, el).value.trim()]);
     else if (s.k === "chips") d = $("[data-chips]", el).value.split(",").map(x => x.trim()).filter(Boolean);
     else if (s.k === "gal") d = $$("img", el).map(x => x.src);
+    else if (s.k === "work") d = $$(".workrow", el).map(r => {
+      const v = n => $(`[data-w="${n}"]`, r).value.trim(), img = $(".workpic img", r), url = v(5);
+      return [v(0), v(1), img ? img.getAttribute("src") : "", v(3), v(4), url && !/^https?:\/\//i.test(url) ? "https://" + url : url];
+    }).filter(f => f[0] || f[2]).slice(0, WORKMAX).map(f => [f[0] || "Untitled work", ...f.slice(1)]);
     else if (s.k === "spotify") d = $$("[data-spot]", el).map(i => i.value.trim()).filter(v => SPOT.test(v)).slice(0, SPOTMAX);
     else if (s.k === "qr") d = $$(".erow", el).map(r => $$("[data-f]", r).map(x => x.value.trim())).filter(f => f[1]).slice(0, 3).map(f => [f[0] || "QR code", /^(https?:\/\/|data:image\/jpeg;base64,)/i.test(f[1]) ? f[1] : "https://" + f[1]]);
     else if (s.k === "audio") d = $$(".audrow", el).slice(0, 2).map(r => [$("[data-t]", r).value.trim() || "Audio", r.dataset.url]);
@@ -283,7 +364,7 @@ function collect() {
     return [s.i, s.t, s.k, d, !$("[data-show]", el).checked ? 1 : 0, s.cat || ""];
   });
   return {name:g("name") || "Your name", sub:g("sub"), loc:g("loc"), phone, email, links, quick, photo,
-          slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, bg, bgDim, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || ""), tools: saved.tools || {}};
+          slides:SCHEMA.slides.map((_, i) => g("sl" + i)).filter(Boolean), sections, theme, accent, bg, bgDim, category: type === "personal" ? category : "", course: $("#course") ? $("#course").value : (saved.course || ""), tools: saved.tools || {}, design: $("#pDesign") ? $("#pDesign").value : (saved.design || ""), pics: collectPictures(), order: $("#pOrder") ? $("#pOrder").value.split(",").filter(Boolean) : (saved.order || [])};
 }
 
 
@@ -345,7 +426,7 @@ async function boot() {
       if (!owned.includes(type)) { location.replace(owned.length ? "editor.html?type=" + owned[0] : "activate.html"); return; }
     }
   }
-  build(); markPick(); markCat(); applyBg(); showLink(); showAcct();
+  build(); addSectionPictures(); markPick(); markCat(); applyBg(); showLink(); showAcct();
 }
 
 function status(m, err) { const s = $("#status"); s.textContent = m; s.className = err ? "err" : ""; }
@@ -390,6 +471,7 @@ let timer;
 const queue = () => { dirty = true; status("Saving…"); clearTimeout(timer); timer = setTimeout(save, 400); };
 
 const form = $("#form");
+document.body.classList.toggle("tnpe", type === "professional");
 boot();
 form.addEventListener("input", e => {
   if (e.target.id === "slug") showLink();
@@ -415,6 +497,14 @@ form.addEventListener("click", e => {
     if ($$("[data-spot]", box).length >= SPOTMAX) { status("You can add up to " + SPOTMAX + " Spotify links.", true); return; }
     box.insertAdjacentHTML("beforeend", spotRow("")); $$("[data-spot]", box).pop().focus();
   }
+  const sr = e.target.closest("[data-secrm]");
+  if (sr) { const box = sr.closest("[data-secpic]"); dropPicture($("img", box)?.getAttribute("src")); setPicture(box, ""); queue(); }
+  if (e.target.closest("[data-addwork]")) {
+    const box = $("[data-work]", e.target.closest("section"));
+    if ($$(".workrow", box).length >= WORKMAX) { status("You can add up to " + WORKMAX + " work items.", true); return; }
+    box.insertAdjacentHTML("beforeend", workRow());
+  }
+  if (e.target.closest("[data-workrm]")) { e.target.closest(".workrow").remove(); queue(); }
   const mv = e.target.closest(".mv");
   if (mv) { const r = mv.closest(".erow"), p = r.previousElementSibling; if (p) { r.parentElement.insertBefore(r, p); queue(); } }
   if (add) { const s = SCHEMA.sections[add.dataset.add]; $("[data-rows]", add.closest("section")).insertAdjacentHTML("beforeend", row(s.k, s.a)); $("[data-rows] .erow:last-child input", add.closest("section")).focus(); }
@@ -430,6 +520,24 @@ form.addEventListener("click", e => {
   if (e.target.id === "pRm") { photo = ""; $("#pPrev").hidden = true; $("#pPh").hidden = false; queue(); }
 });
 form.addEventListener("change", async e => {
+  if (e.target.matches("[data-secin]")) {
+    const f = e.target.files[0], box = e.target.closest("[data-secpic]"); e.target.value = "";
+    if (!f) return;
+    status("Adding picture…");
+    const small = await resize(f, 900, .7);
+    if (!small) return status("Couldn't read that photo. Try a JPG or PNG.", true);
+    const old = $("img", box)?.getAttribute("src");
+    setPicture(box, await storePicture(small)); dropPicture(old); queue();
+    return;
+  }
+  if (e.target.matches("[data-workin]")) {
+    const f = e.target.files[0], pic = $(".workpic", e.target.closest(".workrow")); e.target.value = "";
+    if (!f) return;
+    const url = await resize(f, 640, .72);
+    if (url) { pic.innerHTML = `<img src="${url}" alt="">`; queue(); }
+    else status("Couldn't read that photo. Try a JPG or PNG.", true);
+    return;
+  }
   if (e.target.matches("[data-audin]")) {
     const f = e.target.files[0], box = $("[data-aud]", e.target.closest("section")); e.target.value = "";
     if (!f) return;

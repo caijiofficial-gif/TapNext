@@ -1,0 +1,52 @@
+/* Professional Mode editor: white, black, serif. Only applies to body.tnpe. */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap');
+body.tnpe{--bg:#fff;--text:#141414;--ink:#141414;--muted:#66635e;--primary:#141414;--accent:#141414;--accent-light:#141414;--accent-soft:#f1f0ec;--border:#e4e2dd;--line:#e4e2dd;--sf:#fff;--sf2:#fafaf8;--silver:#141414;color-scheme:light;background:#fafaf8!important;background-image:none!important;color:#141414}
+body.tnpe::before{display:none!important}
+body.tnpe #colorsSec{display:none}
+body.tnpe h1,body.tnpe h2,body.tnpe h3,body.tnpe .logo{font-family:'Cormorant Garamond',Georgia,serif!important;color:#141414!important;background:none!important;-webkit-text-fill-color:#141414}
+body.tnpe .editor-heading h1{font-size:clamp(34px,6vw,48px)}
+body.tnpe .form-section h2{font-size:28px}
+body.tnpe p,body.tnpe .hint,body.tnpe #status{color:#66635e!important}
+body.tnpe #status.err{color:#B3261E!important}
+body.tnpe a,body.tnpe label,body.tnpe .logo span{color:#141414!important}
+body.tnpe .navbar{background:#fff!important;border-bottom:1px solid #e4e2dd}
+body.tnpe .form-section,body.tnpe .pv-meter{background:#fff!important;border:1px solid #e4e2dd!important;border-radius:0!important;box-shadow:none!important;color:#141414}
+body.tnpe .form-section::before{display:none}
+body.tnpe input:not([type=checkbox]):not([type=range]),body.tnpe textarea,body.tnpe select{background:#fff!important;color:#141414!important;border:1px solid #cfccc5!important;border-radius:0!important;font-size:16px}
+body.tnpe input:focus,body.tnpe textarea:focus,body.tnpe select:focus{border-color:#141414!important;box-shadow:0 0 0 1px #141414!important}
+body.tnpe .btn-sm,body.tnpe .add-btn,body.tnpe .rm,body.tnpe .mv{background:#fff!important;color:#141414!important;border:1px solid #141414!important;border-radius:0!important}
+body.tnpe .primary-btn{background:#141414!important;color:#fff!important;border:1px solid #141414!important;border-radius:0!important;box-shadow:none!important}
+body.tnpe .savebar{background:#fff!important;border:1px solid #e4e2dd;border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+body.tnpe .check input[type=checkbox]:not(:checked){background:#d9d6cf}
+body.tnpe .check input[type=checkbox]:checked::after{background:#fff}
+body.tnpe .pv-ph{--pb:#fff!important;--pa:#141414!important;--pt:#141414!important;background:#fff!important;border:1px solid #e4e2dd;border-radius:0;box-shadow:none}
+body.tnpe .pv-ph h3{font-size:30px}
+body.tnpe .pv-av{width:100%;height:220px;border-radius:0;background:#d9d6cf;color:#fff}
+body.tnpe .pv-quick span,body.tnpe .pv-chips span{border-radius:0}
+.workrow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:16px 0;border-top:1px solid var(--line,#ccc)}
+.workpic{aspect-ratio:4/3;max-width:320px;background:#e9e7e2;display:grid;place-items:center;color:#66635e;font-size:13px;overflow:hidden}
+.workpic img{width:100%;height:100%;object-fit:cover}
+.workrow .btn-sm{justify-self:start;cursor:pointer}
+.workrow input:not([type=file]),.workrow select,.workrow textarea{width:100%;box-sizing:border-box;min-width:0;padding:12px;font-family:inherit}
+body.tnpe .pv-ring::before{background:#fff}
+body.tnpe .pv-ring{background:conic-gradient(#141414 calc(var(--p)*1%),#e4e2dd 0)}
+.tab-off{display:none!important}
+.ptabs{display:flex;overflow-x:auto;position:sticky;top:0;z-index:25;background:#fff;border-bottom:1px solid #e4e2dd;margin-bottom:16px}
+.ptabs button{flex:1 0 auto;min-height:48px;padding:0 16px;border:0;border-bottom:2px solid transparent;background:none;color:#66635e;font:600 14px Figtree,sans-serif;cursor:pointer}
+.ptabs button[aria-selected=true]{color:#141414;border-color:#141414}
+.designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 24px}
+.designs button{display:grid;gap:8px;padding:8px;background:#fff;border:1px solid #e4e2dd;color:#141414;cursor:pointer}
+.designs button[aria-checked=true]{border:2px solid #141414}
+.designs i{display:grid;place-items:center;height:90px;font:600 32px 'Cormorant Garamond',serif;border:1px solid #e4e2dd}
+.orderlist{list-style:none;padding:0;margin:12px 0 0}.orderlist li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e4e2dd}.orderlist span{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 20px}.stats div{border:1px solid #e4e2dd;padding:12px}.stats b{display:block;font-size:26px}.stats span{font-size:12px}
+.leads{list-style:none;padding:0;margin:14px 0 0}.leads li{display:grid;gap:4px;padding:14px 0;border-top:1px solid #e4e2dd;overflow-wrap:anywhere}.leads .btn-sm{justify-self:start}
+.secpic{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #e4e2dd}
+.secpic img{width:100%;max-width:360px;aspect-ratio:16/9;object-fit:cover;display:block;flex-basis:100%}
+.secpic label{cursor:pointer}.secpic [hidden]{display:none}
+
+/* Background photo on the editor page: white panels stay solid */
+body.tnpe.has-bg::before{display:block!important}
+body.tnpe.has-bg{background:transparent!important}
+body.tnpe.has-bg .form-section,body.tnpe.has-bg .pv-meter{background:#fff!important;backdrop-filter:none}
+body.tnpe.has-bg .editor-heading{background:rgba(255,255,255,.92)!important;padding:16px}

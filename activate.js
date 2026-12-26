@@ -6,7 +6,6 @@ const PLANS = { personal: "Personal", professional: "Professional" };
 const DAYS = { personal: 30, professional: 15 };
 const planQ = qs.get("plan") === "student" ? "personal" : qs.get("plan");   // old links still work
 const P = PLANS[planQ] ? planQ : "";
-const back = location.origin + location.pathname + location.search;
 const say = (id, t, err) => { const m = $(id); m.textContent = t; m.className = "msg" + (err ? " err" : ""); };
 const fmt = d => new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
@@ -14,7 +13,7 @@ const fmt = d => new Date(d).toLocaleDateString(undefined, { year: "numeric", mo
 const ST = { signed: false, returning: false, hasCard: false, byPlan: {} };
 let trial = "", step = 1, adding = false;   // adding = a returning customer who chose "Link another card"
 const HEAD = {
-  1: ["Create your account", "Sign in with Google or your email. It's free to start."],
+  1: ["Create Your TapNext Account", "Use your email and a password. We'll send you a verification link."],
   2: ["Choose your card type", "Pick the profile that fits you. You can add the other one later."],
   3: ["Link your NFC card", "Enter the code from your parcel to start your free trial."]
 };
@@ -33,7 +32,7 @@ function draw() {
   document.querySelectorAll("#steps li").forEach(li => { const n = +li.dataset.s; li.classList.toggle("now", n === s); li.classList.toggle("done", n < s); });
   const h = home ? ["My account", "Edit your profiles, renew a plan, or link another card."] : HEAD[s];
   document.body.classList.toggle("home", home);
-  $("#toLogin").hidden = ST.signed;   // no "Log in" at the top once they are in
+  document.body.classList.toggle("signup", !ST.signed);
   $("#title").textContent = h[0]; $("#intro").textContent = h[1];
   trialTabs.forEach(b => { const p = b.dataset.trial; b.setAttribute("aria-checked", p === trial); $("#t-" + p).textContent = ST.byPlan[p] ? "Free trial already used" : DAYS[p] + " days free"; });
   $("#toStep3").disabled = !trial;
@@ -60,19 +59,6 @@ $("#changeType").onclick = () => go(2);
 $("#addCard").onclick = () => { adding = true; go(2); };
 $("#cancelAdd").onclick = () => { adding = false; draw(); };
 $("#code").oninput = e => { const i = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(i, i); };
-
-function setMode(create) {
-  $("#tabCreate").setAttribute("aria-selected", create);
-  $("#tabSignin").setAttribute("aria-selected", !create);
-  $("#signup").hidden = !create;
-  $("#signinpw").hidden = create;
-  $("#magic").hidden = create;
-  $("#pw").autocomplete = create ? "new-password" : "current-password";
-  say("#msg1", "");
-}
-$("#tabCreate").onclick = () => setMode(true);
-$("#tabSignin").onclick = () => setMode(false);
-setMode(true);
 
 async function render(session) {
   ST.signed = !!session;
@@ -101,41 +87,27 @@ if (!window.sb) {
   const creds = () => {
     const email = $("#email").value.trim(), password = $("#pw").value;
     if (!email) { say("#msg1", "Enter your email first.", true); return null; }
-    if (password.length < 6) { say("#msg1", "Password must be at least 6 characters.", true); return null; }
+    if (password.length < 8) { say("#msg1", "Password must be at least 8 characters.", true); return null; }
     return { email, password };
   };
   const netErr = m => /fetch|network/i.test(m || "");
-  $("#google").onclick = async () => {
-    $("#google").disabled = true; say("#msg1", "Opening Google…");
-    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
-    if (error) {
-      $("#google").disabled = false;
-      say("#msg1", netErr(error.message) ? "Can't reach the server. Check your internet and try again."
-        : /provider|not enabled|unsupported/i.test(error.message) ? "Google sign-in isn't turned on yet. Use your email for now." : error.message, true);
-    }
-  };
-  $("#signinpw").onclick = async () => {
-    const c = creds(); if (!c) return;
-    say("#msg1", "Signing in…");
-    const { error } = await sb.auth.signInWithPassword(c);
-    if (error) say("#msg1", netErr(error.message) ? "Can't reach the server. Check your internet and try again."
-      : /invalid login/i.test(error.message) ? "Wrong email or password. No account yet? Switch to Create account." : error.message, true);
-  };
   $("#signup").onclick = async () => {
     const c = creds(); if (!c) return;
     $("#signup").disabled = true; say("#msg1", "Creating your account…");
     try {
-      const { data, error } = await sb.auth.signUp({ ...c, options: { emailRedirectTo: back } });
-      if (error) return say("#msg1", /already/i.test(error.message) ? "This email already has an account. Switch to Sign in."
+      const { data, error } = await sb.auth.signUp({ ...c, options: { emailRedirectTo: new URL("verify.html", location.href).href } });
+      if (error) return say("#msg1", /already/i.test(error.message) ? "This email is already registered."
         : netErr(error.message) ? "Can't reach the server. Check your internet and try again." : error.message, true);
-      if (!data.session) say("#msg1", "Almost done: check your email and tap the confirmation link, then sign in.");
+      if (data.session) return;   // already confirmed: onAuthStateChange moves on
+      // Supabase returns no identities when the address already has a confirmed account, and sends nothing
+      if (data.user?.identities?.length === 0) return say("#msg1", "This email is already registered.", true);
+      try {
+        sessionStorage.tn_verify_email = c.email;
+        sessionStorage.tn_resend_at = Date.now() + 60000;
+        localStorage.tn_verify_next = "activate.html" + location.search;   // come back here to link the card
+      } catch (e) {}
+      location.href = "verify.html";
     } finally { $("#signup").disabled = false; }
-  };
-  $("#magic").onclick = async () => {
-    const email = $("#email").value.trim();
-    if (!email) return say("#msg1", "Enter your email first.", true);
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back, shouldCreateUser: false } });
-    say("#msg1", error ? error.message : "Check your email for the sign-in link.", !!error);
   };
   $("#activate").onclick = async () => {
     const code = $("#code").value.trim();
@@ -156,9 +128,6 @@ if (!window.sb) {
   };
   $("#signout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 }
-
-// Always show the login form, even if this browser is still signed in
-$("#toLogin").onclick = async () => { if (window.sb) await sb.auth.signOut({ scope: "local" }); location.href = "login.html"; };
 
 $("#chooseLogin").onclick = async () => { if (window.sb) await sb.auth.signOut({ scope: "local" }); location.href = "login.html?next=choose.html"; };
 

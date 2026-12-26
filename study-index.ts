@@ -22,6 +22,7 @@ Deno.serve(async (req) => {
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data: u } = await admin.auth.getUser(token);
     if (!u?.user) return out({ error: "Please sign in first." }, 401);
+    if (!u.user.email_confirmed_at) return out({ error: "Please verify your email first." }, 403);
     const uid = u.user.id;
 
     const { data: ok } = await admin.rpc("owner_can_show", { p_owner: uid, p_type: "personal" });
