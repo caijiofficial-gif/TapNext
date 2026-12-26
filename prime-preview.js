@@ -7,11 +7,14 @@
   const box = document.createElement("div");
   box.className = "lp";
   box.innerHTML = `<div class="lp-bar">${Object.keys(SIZES).map(n => `<button type="button" data-size="${n}">${n}</button>`).join("")}<button type="button" data-full>Full screen</button></div>
-    <div class="lp-stage"><iframe title="Live preview of your profile" src="profile.html?type=personal&preview=1"></iframe></div>`;
+    <div class="lp-stage"><iframe title="Live preview of your profile"></iframe></div>`;
   const open = document.createElement("button");
   open.type = "button"; open.className = "lp-open"; open.textContent = "Live preview";
   pv.prepend(box); document.body.append(open); document.body.classList.add("lp-on");
   const frame = box.querySelector("iframe"), stage = box.querySelector(".lp-stage"), full = box.querySelector("[data-full]");
+  frame.name = "tn-preview";
+  (location.protocol === "file:" ? Promise.reject() : fetch("profile.html")).then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { frame.srcdoc = t; }).catch(() => { frame.src = "profile.html?type=personal&preview=1"; });
 
   function fit() {
     const [w, h] = SIZES[size], wide = stage.clientWidth, isFull = box.classList.contains("lp-full");

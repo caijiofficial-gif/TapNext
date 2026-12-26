@@ -93,7 +93,7 @@
   page.addEventListener("change", e => {
     if (!e.target.matches("select")) return;
     cat = e.target.value; render(true);
-    if (window.parent !== window) parent.postMessage({ tnCat: cat }, location.protocol === "file:" ? "*" : location.origin);
+    if (window.parent !== window) parent.postMessage({ tnCat: cat }, location.protocol === "file:" ? "*" : window.origin);
   });
   page.addEventListener("click", async e => {
     const yt = e.target.closest("[data-yt]");
@@ -110,14 +110,14 @@
   draw();
 
   // Inside the editor's live preview: show the unsaved form data, and never navigate or write anything
-  if (window.parent === window || !new URLSearchParams(location.search).has("preview")) return;
+  if (window.parent === window || !(window.name === "tn-preview" || new URLSearchParams(location.search).has("preview"))) return;
   window.pushTools = async () => false;
   document.addEventListener("click", e => { if (e.target.closest("a")) e.preventDefault(); }, true);
   let latest = null;
   const apply = () => { cur = { d: latest, sample: false }; type = "personal"; cat = latest.category; const y = scrollY; render(true); setTimeout(() => scrollTo(0, y)); };
   addEventListener("message", e => {
-    if ((e.origin !== location.origin && location.protocol !== "file:") || e.source !== parent || !e.data || !e.data.tnPreview) return;
+    if ((e.origin !== window.origin && location.protocol !== "file:") || e.source !== parent || !e.data || !e.data.tnPreview) return;
     latest = e.data.tnPreview; apply();
   });
-  const hello = setInterval(() => { if (!cur) return; clearInterval(hello); parent.postMessage({ tnReady: true }, location.protocol === "file:" ? "*" : location.origin); }, 100);
+  const hello = setInterval(() => { if (!cur) return; clearInterval(hello); parent.postMessage({ tnReady: true }, location.protocol === "file:" ? "*" : window.origin); }, 100);
 })();

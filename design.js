@@ -3,8 +3,8 @@
 (() => {
   const onEditor = !!document.getElementById("form");
   if (typeof type === "undefined" || (onEditor && type !== "personal")) return;
-  const local = location.protocol === "file:", TARGET = local ? "*" : location.origin, same = e => local || e.origin === location.origin;
-  const q = new URLSearchParams(location.search), U = q.get("u"), preview = q.has("preview");
+  const local = location.protocol === "file:", TARGET = local ? "*" : window.origin, same = e => local || e.origin === window.origin;
+  const q = new URLSearchParams(location.search), U = q.get("u"), preview = q.has("preview") || window.name === "tn-preview";
   const CATS = ["student", "gamer", "athlete"], NAME = { student: "Student", gamer: "Gamer", athlete: "Athlete" };
   const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => k in n ? n[k] = v : n.setAttribute(k, v)); n.append(...kids); return n; };
   const button = (text, onclick, cls = "ds-btn") => el("button", { type: "button", textContent: text, onclick, className: cls });
@@ -187,7 +187,11 @@ body.ds-open .lp:not(.lp-full),body.ds-open .lp-open{display:none}
       panel.hidden = groups.querySelector('[data-g="3"]')?.getAttribute("aria-pressed") !== "true";
       document.body.classList.toggle("ds-open", !panel.hidden);
       if (!panel.hidden && !view) {   // load it the first time it is needed
-        view = el("iframe", { title: "Live view of your profile", src: "profile.html?type=personal&preview=1" });
+        view = el("iframe", { title: "Live view of your profile" });
+        const frame = view;
+        frame.name = "tn-preview";
+  (location.protocol === "file:" ? Promise.reject() : fetch("profile.html")).then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { frame.srcdoc = t; }).catch(() => { frame.src = "profile.html?type=personal&preview=1"; });
         phone.append(view); fit();
       }
     };

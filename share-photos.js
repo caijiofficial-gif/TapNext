@@ -1,7 +1,7 @@
 // Share up to 3 photos. Editor: add and remove. Profile page: view and save to the phone.
 (async () => {
   const q = new URLSearchParams(location.search);
-  if (!window.sb || q.has("preview")) return;   // not inside the editor's live preview
+  if (!window.sb || q.has("preview") || window.name === "tn-preview") return;   // not inside the editor's live preview
   const BUCKET = "shared", SLOTS = [1, 2, 3], U = q.get("u");
   const editing = !!document.getElementById("form");
   const store = () => window.sb.storage.from(BUCKET);
