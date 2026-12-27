@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070708"><meta name="color-scheme" content="dark">
+<title>Professional studio | TapNext</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="pro-app.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html">Tap<b>Next.</b> <span>Pro</span></a>
+  <div class="meter" id="meter"><i></i><small></small></div>
+  <span id="status" role="status">Loading…</span>
+  <a class="ghost" href="activate.html">My account</a>
+  <button type="button" class="ghost" id="undo" aria-label="Undo">↶</button><button type="button" class="ghost" id="redo" aria-label="Redo">↷</button><button type="button" class="ghost" id="publish">Publish</button><button type="button" class="solid" id="view">View profile</button>
+</header>
+<div class="layout">
+  <aside class="inspector"><nav class="rail" id="rail" aria-label="Workspace tools"></nav><main id="panel"></main></aside>
+  <section class="preview" aria-label="Live profile">
+    <div class="seg" id="device" role="group" aria-label="Preview size"><button type="button" data-d="phone" aria-pressed="false">Mobile</button><button type="button" data-d="tablet" aria-pressed="false">Tablet</button><button type="button" data-d="desktop" aria-pressed="true">Desktop</button></div>
+    <div class="frame" id="frame"><div id="screen"></div></div>
+    <small>This is what visitors will see.</small>
+  </section>
+  <aside id="studio" aria-label="Design studio"></aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="pro-render.js"></script>
+<script src="pro-app.js"></script>
+</body>
+</html>

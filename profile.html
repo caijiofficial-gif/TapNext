@@ -40,6 +40,14 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script>
+// Professional profiles have their own new page
+(async () => {
+  const q = new URLSearchParams(location.search), u = q.get("u");
+  if (!u) { if ((q.get("type") || sessionStorage.getItem("selectedProfile")) === "professional") location.replace("card.html"); return; }
+  try { const { data } = await window.sb.from("profiles").select("type").eq("slug", u).eq("published", true).maybeSingle(); if (data && data.type === "professional") location.replace("card.html?u=" + encodeURIComponent(u)); } catch {}
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="profile.js"></script>
 <script src="pro-mode.js"></script>

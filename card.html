@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#070708">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Profile | TapNext</title>
+<style>body{margin:0}#card{min-height:100vh}.bar{position:fixed;z-index:10;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:16px;white-space:nowrap;padding:10px 20px;border-radius:50px;font:600 13px system-ui,sans-serif;background:rgba(17,17,20,.82);backdrop-filter:blur(14px);color:#fff;box-shadow:0 10px 30px #0004}.bar[hidden]{display:none}.bar a{color:#fff}</style>
+</head>
+<body>
+<div class="bar" id="owner" hidden><span>This is your profile</span><a href="pro.html">Edit</a></div>
+<div id="card"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="pro-render.js"></script>
+<script>
+(async () => {
+  const host = document.getElementById("card"), U = new URLSearchParams(location.search).get("u");
+  const fail = m => { host.textContent = m; host.style.cssText = "display:grid;place-items:center;font:600 16px system-ui,sans-serif"; };
+  try {
+    let row, me = (await sb.auth.getSession()).data.session?.user.id;
+    if (U) row = (await sb.from("profiles").select("id,data").eq("slug", U).eq("type", "professional").eq("published", true).maybeSingle()).data;
+    else if (me) row = (await sb.from("profiles").select("id,data").eq("owner_id", me).eq("type", "professional").maybeSingle()).data;
+    else return location.replace("login.html?next=" + encodeURIComponent("card.html"));
+    if (!row) return fail("This profile isn't published or doesn't exist.");
+    const d = row.data || {};
+    d.pro = d.pro || TNPro.fromOld(d);
+    document.title = d.pro.seoTitle || (d.name || "Profile") + " | TapNext";
+    const meta = (name, content) => content && document.head.append(Object.assign(document.createElement("meta"), { name, content }));
+    meta("description", d.pro.seoDesc); meta("robots", d.pro.noindex && "noindex");
+    const owner = !U || (me && !!(await sb.from("profiles").select("id").eq("id", row.id).eq("owner_id", me).maybeSingle()).data);
+    document.getElementById("owner").hidden = !owner;
+    const track = async kind => { if (!owner) try { await sb.from("profile_events").insert({ profile_id: row.id, kind }); } catch {} };
+    const lead = async v => !(await sb.from("connections").insert({ profile_id: row.id, ...v })).error;
+    TNPro.render(host, d, { track, lead });
+    if (!sessionStorage.getItem("seen_" + row.id)) { sessionStorage.setItem("seen_" + row.id, "1"); track("view"); }
+  } catch (e) { console.error(e); fail("Couldn't load this profile. Check your connection."); }
+})();
+</script>
+</body>
+</html>
