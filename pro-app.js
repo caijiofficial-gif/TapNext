@@ -54,12 +54,6 @@
       return false;
     }
     row.id = res.data.id; row.slug = link;
-    // Saving links any empty card to this profile, unless the owner switched that off
-    if (!p.noTap && cards.some(c => !c.profile_id)) {
-      const r = await sb.from("cards").update({ profile_id: row.id }).eq("owner_id", me).is("profile_id", null).or("card_type.is.null,card_type.eq.professional");
-      if (r.error) { status("Saved, but your card wasn't linked: " + r.error.message, true); return false; }
-      cards = cards.map(c => c.profile_id ? c : { ...c, profile_id: row.id });
-    }
     if (problem) { status(problem + " Your other changes are saved.", true); return false; }
     status("All changes saved"); return true;
   }
@@ -254,7 +248,6 @@
       pub.onchange = () => { if (pub.checked && !slug) { pub.checked = false; return status("Choose a link name first", true); } published = pub.checked; changed(); };
       const tap = el("input", { type: "checkbox", checked: !!row.id && cards.some(c => c.profile_id === row.id) });
       tap.onchange = async () => {
-        p.noTap = !tap.checked;
         if (!(await save())) return;
         let q = sb.from("cards").update({ profile_id: tap.checked ? row.id : null }).eq("owner_id", me).or("card_type.is.null,card_type.eq.professional");
         if (!tap.checked) q = q.eq("profile_id", row.id);
