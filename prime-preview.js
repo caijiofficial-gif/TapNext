@@ -52,27 +52,17 @@
   const info = document.createElement("p");
   info.setAttribute("role", "status");
   info.style.cssText = "margin:10px 0 0;font:12px/1.6 monospace;color:#b9b9c2;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left";
-  info.textContent = "Live view: starting…";
+  info.textContent = "Loading preview…";
   box.append(info);
   const started = Date.now();
-  let files = "";
-  (async () => {
-    for (const f of ["prime-view.js", "design.js", "share-photos.js"]) {
-      try { const t = await (await fetch(f, { cache: "no-store" })).text(); files += `\n${f}: ${t.includes("tn-preview") ? "new" : "OLD, upload it again"}`; }
-      catch { files += `\n${f}: could not check`; }
-    }
-  })();
   setInterval(() => {
     let d = null, w = null;
     try { w = frame.contentWindow; d = w.document; } catch {}
     const tp = d && d.querySelector("#tp:not([hidden])"), name = document.getElementById("name");
     const shown = tp && tp.querySelector("h1") ? tp.querySelector("h1").textContent : "";
-    if (ready && tp && name && shown === (name.value.trim() || "Your name")) { info.textContent = "Live view: working ✓"; return; }
+    if (ready && tp && name && shown === (name.value.trim() || "Your name")) { info.textContent = "Preview up to date ✓"; return; }
     if (Date.now() - started < 8000) return;
-    info.textContent = ["Live view: NOT working. Screenshot this.", `connected: ${ready ? "yes" : "no"}`, `profile drawn: ${tp ? "yes" : "no"}`, `name in preview: ${shown || "-"}`,
-      `frame: ${d ? (w.name || "no name") + " " + w.location.href.slice(0, 40) : "blocked"}`,
-      `error: ${(w && d && w.tnErrors || []).slice(0, 3).join(" | ") || "none seen"}`,
-      `page says: ${d && d.body ? d.body.innerText.trim().slice(0, 80) : "-"}`].join("\n") + files;
+    info.textContent = "Preview unavailable. Please refresh the page.";
   }, 1000);
   new ResizeObserver(fit).observe(stage);
   addEventListener("resize", fit);

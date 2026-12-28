@@ -113,12 +113,8 @@ if (!window.sb) {
     const code = $("#code").value.trim();
     if (!trial) { go(2); return; }
     if (!code) return say("#msg2", "Enter your card code.", true);
-    const password = $("#cardpw").value;
-    if (password.length < 8) return say("#msg2", "Use at least 8 characters for your password.", true);
     $("#activate").disabled = true; say("#msg2", "Linking…");
     try {
-      const p = await sb.auth.updateUser({ password });   // password first, so a linked card always has a login
-      if (p.error && !/different from the old/i.test(p.error.message)) throw p.error;
       const { error } = await sb.rpc("activate_card", { p_code: code, p_plan: trial });
       if (error) throw error;
       say("#msg2", "Card linked! Your free trial has started. Opening your profile editor…"); $("#code").value = "";

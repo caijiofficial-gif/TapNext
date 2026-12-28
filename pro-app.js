@@ -24,7 +24,7 @@
   if (d.name === "Your name") d.name = "";
   d.pro = d.pro || P.fromOld(d);
   const p = d.pro;
-  let slug = row.slug || "", published = row.published, cards = (await sb.from("cards").select("public_id,profile_id")).data || [];
+  let slug = row.slug || "", published = row.published, cards = ((await sb.from("cards").select("public_id,profile_id,card_type")).data || []).filter(c => c.card_type !== "personal");
 
   // ---------- undo, redo ----------
   const snap = () => JSON.stringify({ ...d, quick: undefined });
@@ -41,16 +41,21 @@
   const save = () => (saving = saving.then(write, write));
   async function write() {
     clearTimeout(timer);
-    if (slug && !/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) { status("Link name: 3 to 30 letters, numbers or dashes", true); return false; }
+    const valid = !slug || /^[a-z0-9][a-z0-9-]{2,29}$/.test(slug);
+    let link = valid ? slug : row.slug || "", problem = valid ? "" : "Link name needs 3 to 30 letters, numbers or dashes.";
     dirty = false;
     d.quick = [d.phone && ["phone", "tel:" + d.phone.replace(/\s+/g, "")], d.email && ["mail", "mailto:" + d.email]].filter(Boolean);
-    const res = await sb.from("profiles").upsert({ owner_id: me, type: "professional", slug: slug || null, published: !!(published && active && slug), data: d }, { onConflict: "owner_id,type" }).select("id").single();
+    const put = () => sb.from("profiles").upsert({ owner_id: me, type: "professional", slug: link || null, published: !!(published && active && link), data: d }, { onConflict: "owner_id,type" }).select("id").single();
+    let res = await put();
+    if (res.error?.code === "23505") { problem = "That link name is taken."; link = row.slug || ""; res = await put(); }
     if (res.error) {
       dirty = true;
-      status(res.error.code === "23505" ? "That link name is taken" : res.error.code === "23514" ? "Profile is too large. Remove a few pictures." : "Not saved: " + res.error.message, true);
+      status(res.error.code === "23514" ? "Profile is too large. Remove a few pictures." : "Not saved: " + res.error.message, true);
       return false;
     }
-    row.id = res.data.id; status("All changes saved"); return true;
+    row.id = res.data.id; row.slug = link;
+    if (problem) { status(problem + " Your other changes are saved.", true); return false; }
+    status("All changes saved"); return true;
   }
   addEventListener("beforeunload", e => { if (dirty) { save(); e.preventDefault(); } });
 
@@ -244,7 +249,7 @@
       const tap = el("input", { type: "checkbox", checked: !!row.id && cards.some(c => c.profile_id === row.id) });
       tap.onchange = async () => {
         if (!(await save())) return;
-        let q = sb.from("cards").update({ profile_id: tap.checked ? row.id : null }).eq("owner_id", me);
+        let q = sb.from("cards").update({ profile_id: tap.checked ? row.id : null }).eq("owner_id", me).or("card_type.is.null,card_type.eq.professional");
         if (!tap.checked) q = q.eq("profile_id", row.id);
         const { error } = await q;
         if (error) { tap.checked = !tap.checked; return status("Couldn't update your card: " + error.message, true); }
@@ -263,7 +268,7 @@
       (async () => {
         if (!row.id) return holder.replaceChildren("Save your profile first.");
         const r = await sb.from("connections").select("id,name,email,mobile,company,message,created_at").eq("profile_id", row.id).order("created_at", { ascending: false }).limit(1000);
-        if (r.error) return holder.replaceChildren("Couldn't load. Run pro.sql in Supabase. " + r.error.message);
+        if (r.error) return holder.replaceChildren("Couldn't load your contacts. Check your connection and try again.");
         if (!r.data.length) return holder.replaceChildren("No contacts yet. They appear here when visitors use your contact form.");
         const csv = () => {
           const cell = v => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`, keys = ["name", "email", "mobile", "company", "message", "created_at"];
@@ -283,7 +288,7 @@
         const r = await Promise.all(kinds.map(([k]) => sb.from("profile_events").select("id", { count: "exact", head: true }).eq("profile_id", row.id).eq("kind", k)));
         const c = await sb.from("connections").select("id", { count: "exact", head: true }).eq("profile_id", row.id), views = r[0].count || 0;
         if (!c.error) { kinds.push(["", "Inquiries"], ["", "Inquiries per 100 views"]); r.push(c, { count: views ? Math.round((c.count || 0) / views * 100) : 0 }); }
-        holder.replaceChildren(...(r.some(x => x.error) ? [box("Couldn't load. Run pro.sql in Supabase.")] : kinds.map(([, n], i) => box(el("span", { className: "big", textContent: r[i].count || 0 }), n))));
+        holder.replaceChildren(...(r.some(x => x.error) ? [box("Couldn't load your numbers. Check your connection and try again.")] : kinds.map(([, n], i) => box(el("span", { className: "big", textContent: r[i].count || 0 }), n))));
       })();
       return [...title("Numbers", "How often people use your profile."), holder];
     }

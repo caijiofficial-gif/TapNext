@@ -35,7 +35,7 @@
     }
     if (box.dataset.c === c) return;            // already showing this category: never rebuild while someone is typing
     box.dataset.c = c; curCat = c;
-    box.innerHTML = `<h2>${t.h}</h2><p>${t.p} Changes save automatically. Press Save to put them on your profile right away.</p><div class="tn-host"></div>
+    box.innerHTML = `<h2>${t.h}</h2><p>${t.p} Changes save automatically. Tap <b>Save to my profile</b> to publish them right away.</p><div class="tn-host"></div>
       <button type="button" class="primary-btn" data-savetools style="margin-top:14px">Save to my profile</button>
       <label class="tn-share" style="margin-top:14px"><input type="checkbox" ${isOn(c) ? "checked" : ""}><span>Show on my profile<small>Visitors see today's tasks and your progress. Never your uploads or the AI Reviewer.</small></span></label>
       <a class="ghost-btn" href="tools.html#${c}" style="margin-top:14px">Open full page</a>`;

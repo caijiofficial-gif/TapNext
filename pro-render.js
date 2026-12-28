@@ -66,7 +66,7 @@
       social: Object.fromEntries([["linkedin", l.li], ["facebook", l.fb], ["instagram", l.ig], ["tiktok", l.tt], ["youtube", l.yt], ["x", l.x], ["github", l.gh], ["telegram", l.tg]].filter(x => x[1])), website: l.web || "" };
   }
 
-  const socialUrl = (base, v) => /^https?:\/\//i.test(v) ? web(v) : base + encodeURIComponent(String(v).trim().replace(/^@/, ""));
+  const socialUrl = (base, v) => { v = String(v).trim(); return /^(https?:\/\/|www\.|[a-z0-9-]+(\.[a-z0-9-]+)+\/)/i.test(v) ? web(v) : base + encodeURIComponent(v.replace(/^@/, "")); };
 
   function body(b) {
     const items = (b.items || []).filter(i => Object.values(i).some(v => String(v || "").trim()));

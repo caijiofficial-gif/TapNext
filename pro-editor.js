@@ -68,7 +68,7 @@
     if (!window.sb || !remote.signedIn || !remote.profileId) { box.innerHTML = "<p>Sign in and save your profile online to see contacts and stats.</p>"; return; }
     const count = k => sb.from("profile_events").select("id", { count: "exact", head: true }).eq("profile_id", remote.profileId).eq("kind", k);
     const [list, ...stats] = await Promise.all([sb.from("connections").select("id,name,email,mobile,company,message,created_at").eq("profile_id", remote.profileId).order("created_at", { ascending: false }).limit(1000), count("view"), count("save"), count("share")]);
-    if (list.error || stats.some(s => s.error)) { box.innerHTML = "<p>Couldn't load. Check your connection, and that pro-features.sql has been run.</p>"; return; }
+    if (list.error || stats.some(s => s.error)) { box.innerHTML = "<p>Couldn't load your contacts. Check your connection and try again.</p>"; return; }
     rows = list.data || [];
     box.innerHTML = `<div class="stats">${["Views", "Contact saves", "Shares"].map((n, i) => `<div><b>${stats[i].count || 0}</b><span>${n}</span></div>`).join("")}</div>` +
       (rows.length ? `<button type="button" class="btn-sm" data-csv>Export CSV</button><ul class="leads">${rows.map(r => `<li><b>${esc(r.name)}</b><span>${esc([r.company, r.email, r.mobile].filter(Boolean).join(" · "))}</span>${r.message ? `<span>${esc(r.message)}</span>` : ""}<button type="button" class="btn-sm" data-delc="${esc(r.id)}">Delete</button></li>`).join("")}</ul>` : "<p>No contacts yet.</p>");

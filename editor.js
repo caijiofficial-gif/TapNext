@@ -380,8 +380,8 @@ async function loadRemote() {
     saved = data.data || {}; photo = saved.photo || ""; L = saved.links || {}; theme = saved.theme || ""; accent = saved.accent || ""; category = saved.category || "student"; bg = typeof saved.bg === "string" ? saved.bg : ""; bgDim = dimOf(saved.bgDim);
     remote.profileId = data.id; remote.slug = data.slug || ""; remote.published = data.published;
   }
-  const c = await sb.from("cards").select("public_id,profile_id,paid_until,plan");
-  remote.cards = c.data || [];
+  const c = await sb.from("cards").select("public_id,profile_id,paid_until,plan,card_type");
+  remote.cards = (c.data || []).filter(x => !x.card_type || x.card_type === type);   // only cards of this type
   const sub = await sb.from("subscriptions").select("plan,paid_until");
   remote.subs = {};
   (sub.data || []).forEach(x => { if (x.paid_until) remote.subs[x.plan] = new Date(x.paid_until); });
@@ -456,7 +456,7 @@ async function save() {
   remote.profileId = row.id;
   if ($("#assign") && remote.cards.length) {
     if ($("#assign").checked) {
-      const r = await sb.from("cards").update({ profile_id: row.id }).eq("owner_id", remote.userId);
+      const r = await sb.from("cards").update({ profile_id: row.id }).eq("owner_id", remote.userId).or("card_type.is.null,card_type.eq." + type);
       if (!r.error) remote.cards = remote.cards.map(c => ({ ...c, profile_id: row.id }));
     } else if (remote.cards.some(c => c.profile_id === row.id)) {
       const r = await sb.from("cards").update({ profile_id: null }).eq("owner_id", remote.userId).eq("profile_id", row.id);

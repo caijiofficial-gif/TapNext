@@ -62,7 +62,7 @@
         <li><b>Android:</b> Settings → About phone → Model name. You can also search "NFC" in Settings. If you see it, your phone has NFC.</li>
       </ol>
     </div>
-    <p class="fine">Visitors can always scan the QR code on the back of the card with their camera, so no phone is left out. This list is a guide. The same model name can come with or without NFC depending on country and version, so check Settings if the result says "check".</p>
+    <p class="fine">Visitors can always scan the QR code on the back of the card with their camera, so you can still share your profile without NFC. These results are a guide. The same model name can come with or without NFC depending on country and version, so check Settings if the result says "check".</p>
   </section>
 </main>
 <footer><div class="w"><span>© 2026 TapNext. All rights reserved.</span><nav><a href="index.html">Home</a><a href="story.html">Our story</a><a href="subscribe.html">Pricing</a><a href="activate.html">My account</a></nav></div></footer>
@@ -78,6 +78,7 @@ function check(raw) {
   if (q.length < 3) return null;
 
   if (/iphone|^ip \d/.test(q)) {
+    if (/\bair\b/.test(q)) return Y("Yes, your iPhone can tap cards.", "iPhone Air reads NFC cards in the background. Unlock your phone and hold it near the card.");
     if (/\bse\b/.test(q)) {
       if (/\b(2|3|2020|2022|2nd|3rd|second|third)\b/.test(q)) return Y("Yes, your iPhone can tap cards.", "iPhone SE (2nd and 3rd generation) read NFC cards in the background. Just unlock your phone and tap.");
       if (/\b(1|1st|2016|first)\b/.test(q)) return N("No, this iPhone can't read NFC cards.", "The first iPhone SE has no NFC tag reader.");
@@ -96,8 +97,9 @@ function check(raw) {
   }
 
   if (/pixel/.test(q)) return Y("Yes, your phone can tap cards.", "Google Pixel phones include NFC. Make sure NFC is turned on in Settings.");
-  if (/galaxy (s|z|note|fold|flip)|\bsamsung (s|z)\d|\bs\d{2}\b|z (flip|fold)/.test(q)) return Y("Very likely yes.", "Samsung Galaxy S, Note, Z Flip and Z Fold phones include NFC. Turn it on in Settings → Connections → NFC.");
-  if (/galaxy a(3|5|7)\d\b|\ba(3|5|7)\d\b/.test(q)) return Y("Likely yes.", "Galaxy A3x, A5x and A7x models usually have NFC. Confirm in Settings by searching \"NFC\".");
+  const other = /redmi|xiaomi|poco|realme|oppo|vivo|infinix|tecno|itel|huawei|honor|oneplus|motorola|moto|nokia/.test(q);
+  if (!other && /galaxy (s|z|note|fold|flip)|\bsamsung (s|z)\d|\bs\d{2}\b|z (flip|fold)/.test(q)) return Y("Very likely yes.", "Samsung Galaxy S, Note, Z Flip and Z Fold phones include NFC. Turn it on in Settings → Connections → NFC.");
+  if (!other && /galaxy a(3|5|7)\d\b|\ba(3|5|7)\d\b/.test(q)) return Y("Likely yes.", "Galaxy A3x, A5x and A7x models usually have NFC. Confirm in Settings by searching \"NFC\".");
 
   if (/galaxy|samsung|redmi|xiaomi|poco|realme|oppo|vivo|infinix|tecno|itel|huawei|honor|oneplus|motorola|moto|nokia|android/.test(q))
     return M("Check your phone's settings.", "Some versions of this model have NFC and some don't, especially budget phones. Open Settings and search \"NFC\". If it appears, your phone can tap cards.");
