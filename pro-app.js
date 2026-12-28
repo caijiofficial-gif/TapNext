@@ -33,7 +33,18 @@
   function restore(s) { const { pro, ...rest } = JSON.parse(s); Object.assign(d, rest); Object.keys(p).forEach(k => delete p[k]); Object.assign(p, pro); changed(true, false); draw(); }
   const travel = step => { clearTimeout(rec); record(); if (hist[pos + step]) restore(hist[pos += step]); };
   $("undo").onclick = () => travel(-1); $("redo").onclick = () => travel(1);
-  $("publish").onclick = () => { page = "Share"; draw(); };
+  $("publish").textContent = "Save and go live";
+  $("publish").onclick = async () => {
+    if (!active) { page = "Share"; draw(); return status("You need an active Professional plan to go live.", true); }
+    if (!slug) slug = ((d.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20).replace(/-+$/, "") || "card") + "-" + Math.random().toString(36).slice(2, 6);
+    published = true; p.noTap = false;
+    const ok = await save();
+    page = "Share"; draw();
+    if (!ok) return;
+    status("Your profile is live");
+    const mine = cards.filter(c => c.profile_id === row.id).map(c => c.public_id);
+    if (mine.length && window.tnWriteCard) await tnWriteCard(mine);
+  };
 
   // ---------- save ----------
   let timer, dirty = false, saving = Promise.resolve();
@@ -54,6 +65,12 @@
       return false;
     }
     row.id = res.data.id; row.slug = link;
+    // Saving links any empty card to this profile, unless the owner switched that off
+    if (!p.noTap && cards.some(c => !c.profile_id)) {
+      const r = await sb.from("cards").update({ profile_id: row.id }).eq("owner_id", me).is("profile_id", null).or("card_type.is.null,card_type.eq.professional");
+      if (r.error) { status("Saved, but your card wasn't linked: " + r.error.message, true); return false; }
+      cards = cards.map(c => c.profile_id ? c : { ...c, profile_id: row.id });
+    }
     if (problem) { status(problem + " Your other changes are saved.", true); return false; }
     status("All changes saved"); return true;
   }
@@ -248,6 +265,7 @@
       pub.onchange = () => { if (pub.checked && !slug) { pub.checked = false; return status("Choose a link name first", true); } published = pub.checked; changed(); };
       const tap = el("input", { type: "checkbox", checked: !!row.id && cards.some(c => c.profile_id === row.id) });
       tap.onchange = async () => {
+        p.noTap = !tap.checked;
         if (!(await save())) return;
         let q = sb.from("cards").update({ profile_id: tap.checked ? row.id : null }).eq("owner_id", me).or("card_type.is.null,card_type.eq.professional");
         if (!tap.checked) q = q.eq("profile_id", row.id);

@@ -31,6 +31,7 @@ function show(k){const [t,p,a]=M[k];document.getElementById("m").innerHTML=`<h1>
   if(!/^[\w-]{4,40}$/.test(id)||!window.sb) return show(id?"error":"unknown");
   const {data,error}=await sb.rpc("card_status",{p_public_id:id});
   if(error) return show("error");
+  if(data==="unclaimed") return location.replace("activate.html");   // first tap goes straight to claiming
   if(typeof data==="string"&&data.startsWith("ok:")) return location.replace("profile.html?u="+encodeURIComponent(data.slice(3)));
   show(M[data]?data:"unknown");
 })();

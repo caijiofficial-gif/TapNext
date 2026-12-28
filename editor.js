@@ -578,7 +578,25 @@ form.addEventListener("change", async e => {
     e.target.value = ""; queue();
   }
 });
-$("#view").onclick = async () => { if (await save()) location.href = "profile.html?type=" + type; };
+$("#view").textContent = "Save and go live";
+$("#view").onclick = async () => {
+  if (remote.signedIn && $("#pub")) {
+    const s = $("#slug");
+    if (!s.value.trim()) {   // make a link name from their name, so they don't have to think of one
+      const name = $("#name") ? $("#name").value : "";
+      s.value = ((name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20).replace(/-+$/, "") || "card") + "-" + Math.random().toString(36).slice(2, 6);
+      showLink();
+    }
+    $("#pub").checked = true;
+    if ($("#assign")) $("#assign").checked = true;
+  }
+  clearTimeout(timer);
+  if (!(await save())) return;
+  if (remote.signedIn && !remote.published) return;   // no active plan: stay here so they can read why
+  const mine = remote.cards.filter(c => c.profile_id === remote.profileId).map(c => c.public_id);
+  if (mine.length && window.tnWriteCard) await tnWriteCard(mine);
+  location.href = "profile.html?type=" + type;
+};
 $("#clear").onclick = async () => {
   if (confirm("Clear everything in this " + type + " profile?")) {
     localStorage.removeItem(KEY(type));
